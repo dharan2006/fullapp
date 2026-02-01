@@ -1,0 +1,64 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20251231_161925",
+    "room": "unknown",
+    "time": "09:00:00",
+    "participants": [
+      "Mike",
+      "Sarah",
+      "John"
+    ],
+    "generated_at": "2025-12-31T16:19:26.334351"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 0
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:00:05 - 00:04:35",
+      "main_topic": null,
+      "key_points": [
+        "Good morning everyone. Let's start with the project status update.",
+        "We've completed 80% of the backend API development.",
+        "The frontend team is waiting for the final API documentation.",
+        "We need to finalize the database schema for user preferences.",
+        "Let's schedule a separate meeting for that."
+      ],
+      "action_items": [
+        {
+          "task": "Ensure docs are ready by Friday",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Prepare infrastructure requirements document",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Work with QA team to develop test plan",
+          "assigned_to": "Sarah"
+        }
+      ],
+      "decisions": []
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Ensure docs are ready by Friday",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Prepare infrastructure requirements document",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Work with QA team to develop test plan",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ],
+  "all_decisions": []
+}

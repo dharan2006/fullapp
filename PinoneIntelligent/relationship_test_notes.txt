@@ -1,0 +1,30 @@
+ECOSYSTEM DYNAMICS STUDY NOTES
+
+1. Trophic Levels
+Producers are organisms that create their own energy, usually through photosynthesis.
+Consumers are organisms that eat other organisms for energy.
+Decomposers break down dead matter and return nutrients to the soil.
+
+RELATIONSHIPS:
+- Producers provide energy for Consumers.
+- Consumers eat Producers.
+- Decomposers recycle nutrients for Producers.
+- Energy flows from Producers to Consumers.
+
+2. Predation
+Predators are animals that hunt and kill other animals for food.
+Prey are animals that are hunted and eaten by predators.
+
+RELATIONSHIPS:
+- Predators control the population of Prey.
+- An increase in Prey population leads to an increase in Predator population.
+- A decrease in Prey population leads to a decrease in Predator population.
+
+3. Symbiosis
+Mutualism is a relationship where both species benefit.
+Commensalism is a relationship where one species benefits and the other is unaffected.
+Parasitism is a relationship where one species benefits and the other is harmed.
+
+EXAMPLES:
+- Bees and flowers exhibit Mutualism because bees get nectar and flowers get pollinated.
+- Bees pollinate Flowers.

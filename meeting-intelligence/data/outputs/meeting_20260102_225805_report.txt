@@ -1,0 +1,41 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: unknown
+Participants: Meera, Arun, Priya
+Generated: 2026-01-02 22:58:07
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 3
+Decisions Made: 1
+
+================================================================================
+TIME BLOCK 1: 14:32:18 - 14:37:13
+================================================================================
+
+TOPIC: Cultural fest planning
+
+KEY POINTS:
+  1. The main problem is the exams, with people having mid-terms on the same days.
+  2. There's a possibility of postponing the exams by three or four days.
+  3. The commerce department also has their annual function that week.
+
+ACTION ITEMS:
+  1. Follow up with Dr. Ramesh today
+     Assigned to: Priya
+  2. Confirm with Karthik for DJ services
+     Assigned to: Arun
+  3. Book sound equipment and contact food truck vendors
+     Assigned to: Arun
+
+DECISIONS:
+  1. Budget cut by ₹5,000
+
+================================================================================
+END OF REPORT
+================================================================================

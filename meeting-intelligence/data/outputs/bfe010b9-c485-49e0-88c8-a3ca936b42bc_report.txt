@@ -1,0 +1,109 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Conference Room B
+Date/Time: January 15, 2026
+Participants: David Kumar, Sarah Chen, Lisa Park, Marcus Rodriguez, [09
+Generated: 2026-01-03 18:59:54
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 4
+Action Items: 11
+Decisions Made: 8
+
+================================================================================
+TIME BLOCK 1: 00:00 - 00:20
+================================================================================
+
+TOPIC: Meeting Summary
+
+KEY POINTS:
+  1. Discussed new marketing strategy
+  2. Reviewed quarterly sales report
+  3. Decided on social media platform
+
+ACTION ITEMS:
+  1. Develop marketing plan
+     Assigned to: John
+  2. Analyze sales data
+     Assigned to: Jane
+  3. Choose social media platform
+     Assigned to: Bob
+
+DECISIONS:
+  1. Use Facebook for marketing
+  2. Increase sales budget by 10%
+
+================================================================================
+TIME BLOCK 2: 09:15:23 - 09:15:23
+================================================================================
+
+TOPIC: Product Launch
+
+KEY POINTS:
+  1. Discussed product launch
+  2. Marketing strategy
+  3. Launch timeline
+
+ACTION ITEMS:
+  1. Finalize marketing plan
+     Assigned to: Sarah Chen
+  2. Coordinate with sales team
+     Assigned to: John Lee
+  3. Prepare product demo
+     Assigned to: Emily Patel
+
+DECISIONS:
+  1. Launch on March 15th
+  2. Use social media campaign
+
+================================================================================
+TIME BLOCK 3: 09:15:23 - 09:20:14
+================================================================================
+
+TOPIC: Product Launch Discussion
+
+KEY POINTS:
+  1. Budget concerns and shortfall for next quarter ($45,000)
+  2. Cloud infrastructure overspending by $12,000 due to beta testing
+  3. Azure migration as a cost-effective solution
+
+ACTION ITEMS:
+  1. Prepare risk assessment document
+     Assigned to: Lisa Park
+  2. Lead Azure migration project
+     Assigned to: David Kumar
+  3. Coordinate marketing campaign
+     Assigned to: Lisa Park
+
+DECISIONS:
+  1. Migrate to Azure
+  2. Schedule security audit for February 10th-14th
+
+================================================================================
+TIME BLOCK 4: 09:20:00 - 09:20:45
+================================================================================
+
+TOPIC: Server Capacity and Calendar Invite
+
+KEY POINTS:
+  1. Current server capacity is sufficient through March
+  2. Calendar invite to be sent out for the meeting
+  3. Nothing else needs to be discussed today
+
+ACTION ITEMS:
+  1. Send out calendar invite
+     Assigned to: Lisa Park
+  2. Execute on plans
+     Assigned to: Sarah Chen
+
+DECISIONS:
+  1. Server capacity is sufficient through March
+  2. Calendar invite will be sent out
+
+================================================================================
+END OF REPORT
+================================================================================

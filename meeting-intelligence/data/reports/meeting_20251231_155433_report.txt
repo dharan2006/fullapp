@@ -1,0 +1,46 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: 09:00:00
+Participants: Sarah, John, Mike
+Generated: 2025-12-31 15:54:34
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 4
+Decisions Made: 3
+
+================================================================================
+TIME BLOCK 1: 00:00:05 - 00:04:35
+================================================================================
+
+TOPIC: None
+
+KEY POINTS:
+  1. project status update
+  2. backend API development
+  3. frontend integration
+  4. database schema design
+
+ACTION ITEMS:
+  1. Ensure documentation is ready by Friday
+     Assigned to: Mike
+  2. Prepare infrastructure requirements document
+     Assigned to: Mike
+  3. Work on database schema design
+     Assigned to: Sarah
+  4. Develop detailed test plan
+     Assigned to: Sarah
+
+DECISIONS:
+  1. Schedule separate meeting for database schema design
+  2. Include DevOps team in database schema discussion
+  3. Prepare testing strategy session
+
+================================================================================
+END OF REPORT
+================================================================================

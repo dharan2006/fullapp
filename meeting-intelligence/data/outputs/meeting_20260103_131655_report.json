@@ -1,0 +1,23 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_131655",
+    "room": "unknown",
+    "time": "January 02, 2026",
+    "participants": [
+      "[14",
+      "Arun",
+      "Priya",
+      "Meera",
+      "Topic"
+    ],
+    "generated_at": "2026-01-03T13:16:56.102928"
+  },
+  "summary": {
+    "total_time_blocks": 0,
+    "total_action_items": 0,
+    "total_decisions": 0
+  },
+  "time_blocks": [],
+  "all_action_items": [],
+  "all_decisions": []
+}

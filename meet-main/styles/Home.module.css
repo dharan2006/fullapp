@@ -1,0 +1,154 @@
+.main {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  justify-content: center;
+  place-content: center;
+  justify-items: center;
+  overflow: auto;
+  flex-grow: 1;
+  /* Dark animated gradient background */
+  background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, #312e81 0%, transparent 40%);
+}
+
+.tabContainer {
+  width: 100%;
+  max-width: 480px;
+  padding: 2.5rem;
+  /* Dark Glass Card */
+  /* Enhanced Glassmorphism */
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  /* Top shine */
+  border-radius: 24px;
+  box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.tabSelect {
+  display: flex;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.tabSelect>button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tabSelect>button[aria-pressed="true"] {
+  background: #334155;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.tabContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.roundedInput {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  background: rgba(0, 0, 0, 0.2);
+  color: #ffffff;
+  font-size: 1rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.roundedInput:focus {
+  border-color: #db2777;
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.15);
+}
+
+.headerContainer {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.headerContainer h1 {
+  margin-top: 1.5rem;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  background: linear-gradient(to right, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.headerContainer p {
+  color: #64748b;
+  margin-top: 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 400;
+}
+
+.footer {
+  text-align: center;
+  padding: 2rem 0;
+  color: #475569;
+  font-size: 0.875rem;
+}
+
+.flexColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.flexColumn label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  margin-left: 4px;
+}
+
+.flexRow {
+  display: flex;
+  flex-direction: row;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.fullWidthButton {
+  margin-top: 1rem;
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  /* Brand Gradient */
+  background: linear-gradient(135deg, #db2777 0%, #9333ea 100%);
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+  box-shadow: 0 4px 12px rgba(219, 39, 119, 0.3);
+}
+
+.fullWidthButton:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.fullWidthButton:active {
+  transform: translateY(0);
+}

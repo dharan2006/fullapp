@@ -1,0 +1,35 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_125738",
+    "room": "Conference Room A - Innovation Hub",
+    "time": "January 15, 2026",
+    "participants": [
+      "David",
+      "Mike",
+      "Sarah",
+      "Decision",
+      "Emma",
+      "Action Item",
+      "Rationale"
+    ],
+    "generated_at": "2026-01-03T12:57:39.146741"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 0,
+    "total_decisions": 0
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:09:00 - 00:09:07",
+      "main_topic": "Discussion",
+      "key_points": [
+        "Analysis unavailable"
+      ],
+      "action_items": [],
+      "decisions": []
+    }
+  ],
+  "all_action_items": [],
+  "all_decisions": []
+}

@@ -1,0 +1,45 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: 09:00:00
+Participants: Mike, Sarah, John
+Generated: 2025-12-31 17:02:58
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 3
+Decisions Made: 2
+
+================================================================================
+TIME BLOCK 1: 00:00:05 - 00:04:35
+================================================================================
+
+TOPIC: None
+
+KEY POINTS:
+  1. Good morning everyone. Let's start with the project status update.
+  2. We've completed 80% of the backend API development.
+  3. The frontend team is waiting for the final API documentation.
+  4. Let's schedule a separate meeting for that.
+  5. We need to finalize the database schema for user preferences.
+  6. Testing is crucial, and I'm glad you brought this up.
+
+ACTION ITEMS:
+  1. Ensure the docs are ready by Friday
+     Assigned to: Mike
+  2. Prepare the infrastructure requirements document
+     Assigned to: Mike
+  3. Work with the QA team to develop a detailed test plan
+     Assigned to: Sarah
+
+DECISIONS:
+  1. Schedule a separate meeting for database schema discussion
+  2. Create a dedicated testing timeline that runs parallel to our development work
+
+================================================================================
+END OF REPORT
+================================================================================

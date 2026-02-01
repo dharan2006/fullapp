@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_123008",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Meera",
+      "Priya",
+      "Arun"
+    ],
+    "generated_at": "2026-01-03T12:30:10.311127"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exam postponement confirmation needed for guest speaker and workshops",
+        "Backup plan for events if exams stay, including evening performances and weekend workshops",
+        "Budget constraints and potential cost savings through DJ and sound equipment arrangements"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Confirm with Karthik for DJ services",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Handle sound equipment booking",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Karthik will provide DJ services, saving ₹8,000"
+        },
+        {
+          "decision": "Volunteers will be offered participation certificates to incentivize signups"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm with Karthik for DJ services",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Handle sound equipment booking",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Karthik will provide DJ services, saving ₹8,000",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Volunteers will be offered participation certificates to incentivize signups",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

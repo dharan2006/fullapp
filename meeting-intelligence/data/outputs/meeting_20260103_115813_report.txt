@@ -1,0 +1,42 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: unknown
+Participants: Arun, Meera, Priya
+Generated: 2026-01-03 11:58:13
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 3
+Decisions Made: 2
+
+================================================================================
+TIME BLOCK 1: 14:32:18 - 14:37:13
+================================================================================
+
+TOPIC: Cultural Fest Planning
+
+KEY POINTS:
+  1. Exam postponement confirmation needed for guest speaker talk
+  2. Backup plan for events in case of exam postponement failure
+  3. Budget cuts necessary to reduce expenses
+
+ACTION ITEMS:
+  1. Follow up with Dr. Ramesh today for exam postponement confirmation
+     Assigned to: Priya
+  2. Confirm DJ and equipment booking with Karthik and AV club
+     Assigned to: Arun
+  3. Post in class WhatsApp groups to recruit volunteers
+     Assigned to: Arun
+
+DECISIONS:
+  1. Karthik will be the DJ, saving ₹8,000
+  2. Saturday meeting at 6 PM to finalize plans
+
+================================================================================
+END OF REPORT
+================================================================================

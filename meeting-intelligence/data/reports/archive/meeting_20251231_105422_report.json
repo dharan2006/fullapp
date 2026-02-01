@@ -1,0 +1,63 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20251231_105422",
+    "room": "unknown",
+    "time": "09:00:00",
+    "participants": [
+      "Sarah",
+      "Mike",
+      "John"
+    ],
+    "generated_at": "2025-12-31T10:54:22.627147"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 0
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:00:05 - 00:04:35",
+      "main_topic": "Project status update and planning",
+      "key_points": [
+        "Completed 80% of backend API development",
+        "Frontend team waiting for final API documentation",
+        "Database schema needs to be finalized",
+        "Staging environment timeline needs to be discussed"
+      ],
+      "action_items": [
+        {
+          "task": "Get API documentation ready by Friday",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Prepare infrastructure requirements document",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Develop detailed test plan",
+          "assigned_to": "Sarah"
+        }
+      ],
+      "decisions": []
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Get API documentation ready by Friday",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Prepare infrastructure requirements document",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Develop detailed test plan",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ],
+  "all_decisions": []
+}

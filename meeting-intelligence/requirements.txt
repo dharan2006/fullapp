@@ -1,0 +1,35 @@
+﻿# Phase 1 dependencies
+ollama
+neo4j
+python-dateutil
+
+# Database & ORM
+sqlalchemy
+alembic
+psycopg2-binary
+
+# Authentication & Security
+python-jose[cryptography]
+passlib[bcrypt]
+python-multipart
+bcrypt==4.0.1
+
+# API Framework
+fastapi
+uvicorn[standard]
+aiofiles
+
+# Background tasks
+celery
+redis
+
+# HTTP Client (for APIs)
+httpx
+
+# Rate Limiting
+fastapi-limiter
+
+# Configuration
+python-dotenv
+pydantic
+pydantic-settings

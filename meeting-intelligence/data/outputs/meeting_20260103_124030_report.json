@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_124030",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Meera",
+      "Priya",
+      "Arun"
+    ],
+    "generated_at": "2026-01-03T12:40:30.912496"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exam postponement confirmation needed for guest speaker and workshops",
+        "Backup plan for events in case exams are not postponed",
+        "Budget constraints and potential cost-saving ideas"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Send email draft for exam postponement request to Meera",
+          "assigned_to": "Meera"
+        },
+        {
+          "task": "Confirm with Karthik for DJ services and handle sound equipment booking",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Postponement of exams is necessary to accommodate guest speaker and workshops"
+        },
+        {
+          "decision": "Karthik will provide DJ services instead of hiring an external DJ"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Send email draft for exam postponement request to Meera",
+      "assigned_to": "Meera",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm with Karthik for DJ services and handle sound equipment booking",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Postponement of exams is necessary to accommodate guest speaker and workshops",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Karthik will provide DJ services instead of hiring an external DJ",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

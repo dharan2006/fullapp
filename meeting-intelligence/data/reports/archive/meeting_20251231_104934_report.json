@@ -1,0 +1,113 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20251231_104934",
+    "room": "unknown",
+    "time": "09:00:00",
+    "participants": [
+      "Sarah",
+      "John",
+      "Mike"
+    ],
+    "generated_at": "2025-12-31T10:49:37.002059"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 5,
+    "total_decisions": 4
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:00:05 - 00:04:35",
+      "main_topic": null,
+      "key_points": [
+        "project status update",
+        "backend API development",
+        "frontend integration",
+        "database schema",
+        "staging environment",
+        "testing strategy"
+      ],
+      "action_items": [
+        {
+          "task": "Ensure docs are ready by Friday",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Prepare infrastructure requirements document",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Work on documentation framework",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Send out invites for database schema meeting",
+          "assigned_to": "Sarah"
+        },
+        {
+          "task": "Coordinate with QA team to develop test plan",
+          "assigned_to": "Sarah"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Schedule separate meeting for database schema discussion"
+        },
+        {
+          "decision": "Include DevOps team in database schema meeting"
+        },
+        {
+          "decision": "Prepare detailed technical specs for database schema meeting"
+        },
+        {
+          "decision": "Create dedicated testing timeline that runs parallel to development work"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Ensure docs are ready by Friday",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Prepare infrastructure requirements document",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Work on documentation framework",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Send out invites for database schema meeting",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Coordinate with QA team to develop test plan",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Schedule separate meeting for database schema discussion",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "decision": "Include DevOps team in database schema meeting",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "decision": "Prepare detailed technical specs for database schema meeting",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "decision": "Create dedicated testing timeline that runs parallel to development work",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ]
+}

@@ -1,0 +1,2285 @@
+﻿PROJECT OVERVIEW: MEETING INTELLIGENCE
+=====================================
+
+[CORE DIRECTORY STRUCTURE]
+meeting-intelligence/
+ api/                 # FastAPI Routes & Main Entry
+    routes/          # API Endpoints (Meetings, Webhooks)
+    main.py          # App Instantiation
+ config/              # Environment Settings
+ database/            # SQLAlchemy Models & Connection
+ services/            # Business Logic
+    llm_service.py       # AI/Ollama Logic
+    graph_service.py     # Neo4j Knowledge Graph
+    ingestion_service.py # File Parsing (PDF/Docx)
+    tasks.py             # Celery/Background Tasks
+ frontend/src/        # React Frontend Logic
+
+[CORE SOURCE CODE FOLLOWS BELOW]
+
+
+
+============================================
+FILE: meeting-intelligence/api/main.py
+============================================
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from typing import List, Optional
+from contextlib import asynccontextmanager
+import time
+import os
+
+from api.routes import meetings, webhooks, transcript_webhooks
+from database.connection import engine, Base
+from utils.logger import setup_logger
+from config.settings import settings
+
+logger = setup_logger(__name__)
+
+# Rate limiting storage (in-memory for simplicity, use Redis for production scale)
+rate_limit_storage = {}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Startup and shutdown events"""
+    # Startup
+    logger.info("ðŸš€ API Server starting up...")
+    logger.info(f"ðŸ“Š Environment: {settings.APP_ENV}")
+    
+    # Create database tables
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("âœ… Database tables initialized")
+    except Exception as e:
+        logger.error(f"âŒ Database initialization failed: {e}")
+    
+    yield
+    
+    # Shutdown
+    logger.info("ðŸ‘‹ API Server shutting down...")
+
+
+app = FastAPI(
+    title="Pi One Meeting Intelligence API",
+    description="Production-ready API for transcript analysis and meeting intelligence",
+    version="2.0.0",
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    lifespan=lifespan
+)
+
+
+# CORS Configuration - Production Ready
+def get_allowed_origins():
+    """Get CORS origins based on environment"""
+    base_origins = [
+        "http://localhost:3000",
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
+    ]
+    
+    # Add production frontend URL if configured
+    frontend_url = getattr(settings, 'FRONTEND_URL', None)
+    if frontend_url and frontend_url not in base_origins:
+        base_origins.append(frontend_url)
+    
+    # Add any extra origins from environment
+    extra_origins = os.getenv('CORS_ORIGINS', '').split(',')
+    base_origins.extend([o.strip() for o in extra_origins if o.strip()])
+    
+    return base_origins
+
+
+app.add_middleware(
+    CORSMiddleware,
+    # allow_origins=get_allowed_origins(), 
+    allow_origins=["*"], # Allow all for local dev to prevent port issues
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+    expose_headers=["X-Request-ID", "X-Rate-Limit-Remaining"],
+)
+
+
+# Request Logging Middleware
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Log all incoming requests with timing"""
+    start_time = time.time()
+    request_id = f"{int(time.time() * 1000)}-{os.urandom(4).hex()}"
+    
+    # Process request
+    try:
+        response = await call_next(request)
+    except Exception as e:
+        logger.error(f"[{request_id}] âŒ Request failed: {e}")
+        raise
+    
+    # Calculate duration
+    duration = time.time() - start_time
+    
+    # Log request
+    log_line = f"[{request_id}] {request.method} {request.url.path} - {response.status_code} ({duration:.3f}s)"
+    if response.status_code >= 400:
+        logger.warning(log_line)
+    else:
+        logger.info(log_line)
+    
+    # Add headers
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Response-Time"] = f"{duration:.3f}s"
+    
+    return response
+
+
+# Simple Rate Limiting Middleware
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """Simple rate limiting: 100 requests per minute per IP"""
+    # Skip rate limiting for health checks
+    if request.url.path in ["/health", "/api/v1/health", "/api/docs", "/api/redoc"]:
+        return await call_next(request)
+    
+    client_ip = request.client.host if request.client else "unknown"
+    current_minute = int(time.time() / 60)
+    rate_key = f"{client_ip}:{current_minute}"
+    
+    # Get/increment request count
+    request_count = rate_limit_storage.get(rate_key, 0) + 1
+    rate_limit_storage[rate_key] = request_count
+    
+    # Clean old entries (simple cleanup)
+    old_keys = [k for k in rate_limit_storage if not k.endswith(f":{current_minute}")]
+    for k in old_keys[:100]:  # Clean max 100 at a time to avoid blocking
+        rate_limit_storage.pop(k, None)
+    
+    # Check rate limit
+    rate_limit = 100  # requests per minute
+    if request_count > rate_limit:
+        logger.warning(f"Rate limit exceeded for {client_ip}")
+        return JSONResponse(
+            status_code=429,
+            content={"detail": "Too many requests. Please slow down."},
+            headers={"Retry-After": "60", "X-Rate-Limit-Remaining": "0"}
+        )
+    
+    response = await call_next(request)
+    response.headers["X-Rate-Limit-Remaining"] = str(rate_limit - request_count)
+    return response
+
+
+# Include Routers
+app.include_router(
+    meetings.router, 
+    prefix="/api/v1/meetings", 
+    tags=["Meetings"]
+)
+app.include_router(
+    webhooks.router, 
+    prefix="/api/v1/webhooks", 
+    tags=["Webhooks"]
+)
+app.include_router(
+    transcript_webhooks.router, 
+    prefix="/api/v1/transcript-webhooks", 
+    tags=["Transcript Webhooks"]
+)
+
+
+# Health Check Endpoints
+@app.get("/health", tags=["Health"])
+async def health_check():
+    """Basic health check"""
+    return {"status": "healthy", "version": "2.0.0"}
+
+
+@app.get("/api/v1/health", tags=["Health"])
+async def api_health_check():
+    """Detailed API health check"""
+    health_status = {
+        "status": "healthy",
+        "version": "2.0.0",
+        "environment": settings.APP_ENV,
+        "services": {}
+    }
+    
+    # Check database
+    try:
+        from database.connection import SessionLocal
+        from sqlalchemy import text
+        db = SessionLocal()
+        db.execute(text("SELECT 1"))
+        db.close()
+        health_status["services"]["database"] = "connected"
+    except Exception as e:
+        health_status["services"]["database"] = f"error: {str(e)}"
+        health_status["status"] = "degraded"
+    
+    # Check Redis/Celery
+    try:
+        from celery_app import celery_app
+        celery_app.control.ping(timeout=1)
+        health_status["services"]["celery"] = "connected"
+    except Exception:
+        health_status["services"]["celery"] = "unavailable"
+    
+    # Check Ollama/LLM
+    try:
+        import ollama
+        ollama.list()
+        health_status["services"]["llm"] = "available"
+    except Exception:
+        health_status["services"]["llm"] = "unavailable"
+    
+    return health_status
+
+
+# Global Exception Handler
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    """Handle uncaught exceptions gracefully"""
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "An internal error occurred. Please try again later.",
+            "error_type": type(exc).__name__
+        }
+    )
+
+
+# API Info Endpoint
+@app.get("/api/v1/info", tags=["Info"])
+async def api_info():
+    """Get API information"""
+    return {
+        "name": "Pi One Meeting Intelligence API",
+        "version": "2.0.0",
+        "description": "Production-ready API for transcript analysis and meeting intelligence",
+        "endpoints": {
+            "meetings": "/api/v1/meetings",
+            "webhooks": "/api/v1/webhooks",
+            "transcript_webhooks": "/api/v1/transcript-webhooks",
+            "health": "/health",
+            "docs": "/api/docs"
+        }
+    }
+
+
+============================================
+FILE: meeting-intelligence/api/routes/meetings.py
+============================================
+from fastapi import APIRouter, HTTPException, UploadFile, File, Query, Depends, BackgroundTasks, Form
+from typing import List, Optional
+import tempfile
+import os
+from pathlib import Path
+from datetime import datetime
+import uuid
+from sqlalchemy.orm import Session
+
+from models.schemas import (
+    MeetingResponse, TimeBlockResponse, ActionItemResponse, 
+    DecisionResponse, ShareLinkRequest, ShareLinkResponse,
+    MeetingListItem
+)
+from services.ingestion_service import IngestionService
+from services.chunking_service import ChunkingService
+from services.llm_service import LLMService
+from services.graph_service import GraphService
+from services.db_service import DBService
+from services.report_service import ReportService
+from database.connection import get_db
+from database.models import Meeting, Analysis, Security
+from utils.logger import setup_logger
+
+router = APIRouter()
+logger = setup_logger(__name__)
+
+# Service instances
+llm_service = LLMService()
+graph_service = GraphService()
+report_service = ReportService()
+db_service = DBService()
+
+# Constants
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
+ALLOWED_EXTENSIONS = {'.txt', '.pdf', '.docx', '.md'}
+
+def validate_file(file: UploadFile) -> None:
+    """Validate uploaded file"""
+    if not any(file.filename.endswith(ext) for ext in ALLOWED_EXTENSIONS):
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Only {', '.join(ALLOWED_EXTENSIONS)} files are supported"
+        )
+
+async def save_upload_temp(file: UploadFile) -> str:
+    """Save uploaded file to temp location with size check"""
+    content = await file.read()
+    
+    if len(content) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=413, 
+            detail=f"File too large (max {MAX_FILE_SIZE // 1024 // 1024}MB)"
+        )
+    
+    suffix = Path(file.filename).suffix
+    with tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix=suffix) as tmp:
+        tmp.write(content)
+        return tmp.name
+
+@router.post("/upload", response_model=dict)
+async def upload_transcript(file: UploadFile = File(...)):
+    """Upload and validate transcript file"""
+    validate_file(file)
+    
+    try:
+        tmp_path = await save_upload_temp(file)
+        
+        try:
+            transcript_data = IngestionService.parse_transcript_file(tmp_path)
+            
+            if not IngestionService.validate_transcript(transcript_data):
+                raise HTTPException(status_code=400, detail="Invalid transcript format")
+            
+            return {
+                "message": "Transcript uploaded and validated successfully",
+                "room_id": transcript_data.room_id,
+                "meeting_time": transcript_data.meeting_time,
+                "speakers": transcript_data.speakers,
+                "total_lines": len(transcript_data.lines)
+            }
+        finally:
+            os.unlink(tmp_path)
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Upload failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Upload processing failed")
+
+@router.post("/analyze", response_model=dict)
+async def analyze_transcript(
+    background_tasks: BackgroundTasks,
+    file: UploadFile = File(...), 
+    email: Optional[str] = Form(None, description="Email to receive the report"),
+    scenario: str = Form("meeting_notes", description="Analysis scenario"),
+    db: Session = Depends(get_db)
+):
+    """
+    Async 'Fire and Forget' analysis.
+    Uploads file, validates it, and triggers background processing.
+    """
+    validate_file(file)
+    
+    # Generate a safe temp filename that persists after this request function ends
+    # We cannot use NamedTemporaryFile with delete=True because the background task needs it
+    temp_dir = tempfile.gettempdir()
+    ext = Path(file.filename).suffix
+    temp_filename = f"pi_one_{uuid.uuid4()}{ext}"
+    temp_path = os.path.join(temp_dir, temp_filename)
+    
+    # Generate ID and create placeholder meeting immediately
+    meeting_id = str(uuid.uuid4())
+    db_service.create_placeholder_meeting(db, meeting_id)
+    
+    try:
+        content = await file.read()
+        if len(content) > MAX_FILE_SIZE:
+             raise HTTPException(status_code=413, detail="File too large")
+             
+        with open(temp_path, "wb") as f:
+            f.write(content)
+            
+        # Validate quickly before accepting
+        # (Optional: we could move this to background too, but nice to fail fast if bad format)
+        try:
+            # We explicitly check format here to fail fast
+            # IngestionService.parse_transcript_file(temp_path)
+            pass
+        except Exception:
+            os.unlink(temp_path)
+            # Cleanup placeholder if invalid file
+            db_service.delete_meeting(db, meeting_id) # Ensure this method exists or just leave it
+            raise HTTPException(status_code=400, detail="Invalid transcript format")
+
+        # Trigger background processing via Celery
+        from services.tasks import process_meeting_task
+        
+        process_meeting_task.delay(
+            file_path=str(temp_path),
+            meeting_id=meeting_id,
+            recipient_emails=[email] if email else None,
+            scenario=scenario,
+            source_type="upload"
+        )
+            
+        return {
+            "status": "queued",
+            "message": "Analysis started in background. You will receive an email upon completion.",
+            "meeting_id": meeting_id,
+            "file": file.filename,
+            "recipient": email or "Not provided"
+        }
+            
+    except HTTPException:
+        raise
+    except Exception as e:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        logger.error(f"Analysis request failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to queue analysis")
+
+@router.post("/{meeting_id}/share", response_model=ShareLinkResponse)
+async def share_meeting(
+    meeting_id: str, 
+    request: ShareLinkRequest, 
+    db: Session = Depends(get_db)
+):
+    """Generate shareable link with secure token"""
+    try:
+        # Verify meeting exists
+        meeting = db_service.get_meeting(db, meeting_id)
+        if not meeting:
+            raise HTTPException(status_code=404, detail="Meeting not found")
+        
+        # Create share token
+        security = db_service.create_share_token(
+            db, 
+            meeting_id, 
+            request.expires_in_days
+        )
+        
+        logger.info(f"ðŸ“¤ Share link created for meeting: {meeting_id}")
+        
+        return ShareLinkResponse(
+            share_token=security.share_token,
+            share_url=f"/meeting/{meeting_id}?token={security.share_token}",
+            expires_at=security.expires_at
+        )
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Share generation failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to create share link")
+
+@router.get("/{meeting_id}", response_model=MeetingResponse)
+async def get_meeting(
+    meeting_id: str, 
+    token: Optional[str] = Query(None), 
+    db: Session = Depends(get_db)
+):
+    """Get meeting report (with token validation for shared meetings)"""
+    try:
+        # Get analysis data
+        analysis = db_service.get_analysis(db, meeting_id)
+        if not analysis:
+            raise HTTPException(status_code=404, detail="Meeting not found")
+        
+        # Check security/sharing settings
+        security = db_service.get_security(db, meeting_id)
+        
+        if security:
+            # Meeting has been shared - requires token
+            if not token:
+                raise HTTPException(
+                    status_code=401,
+                    detail="Access token required for this meeting"
+                )
+            if token != security.share_token:
+                raise HTTPException(status_code=403, detail="Invalid access token")
+            if security.expires_at and datetime.utcnow() > security.expires_at:
+                raise HTTPException(status_code=410, detail="Share link expired")
+        
+        # Parse report data
+        data = analysis.report_content
+        
+        # Check processing status
+        if data.get('status') == 'processing':
+             return MeetingResponse(
+                meeting_id=meeting_id,
+                room_id=data.get('room_id', 'Processing...'),
+                meeting_time=data.get('meeting_time', datetime.utcnow().isoformat()),
+                speakers=[],
+                total_actions=0,
+                total_decisions=0,
+                time_blocks=[],
+                graph_data={"nodes": [], "edges": []},
+                generated_at=datetime.utcnow(),
+                status="processing"
+             )
+        
+        # Aggregate graph data from time blocks if not present at top level
+        graph_data = data.get('graph_data')
+        if not graph_data:
+            all_nodes = {}
+            all_edges = []
+            seen_edges = set()
+            
+            for block in data.get('time_blocks', []):
+                # Check for graph_nodes in block (it might be camelCase or snake_case depending on storage, assuming snake_case from dataclass)
+                nodes = block.get('graph_nodes', [])
+                edges = block.get('graph_edges', [])
+                
+                for node in nodes:
+                    if isinstance(node, dict):
+                        # Ensure we have required fields
+                        n_id = node.get('id')
+                        if n_id and n_id not in all_nodes:
+                            all_nodes[n_id] = {
+                                "id": n_id,
+                                "label": node.get('label', n_id),
+                                "type": node.get('type', 'TOPIC')
+                            }
+                            
+                for edge in edges:
+                    if isinstance(edge, dict):
+                        source = edge.get('source')
+                        target = edge.get('target')
+                        relation = edge.get('relation')
+                        if source and target:
+                            edge_sig = f"{source}->{relation}->{target}"
+                            if edge_sig not in seen_edges:
+                                seen_edges.add(edge_sig)
+                                all_edges.append({
+                                    "source": source,
+                                    "target": target,
+                                    "relation": relation
+                                })
+            
+            graph_data = {
+                "nodes": list(all_nodes.values()),
+                "edges": all_edges
+            }
+        
+        # Build response (assume standardized format)
+        response = MeetingResponse(
+            meeting_id=data.get('meeting_id'),
+            room_id=data.get('room_id'),
+            meeting_time=data.get('meeting_time'),
+            speakers=data.get('speakers', []),
+            total_actions=data.get('total_actions', 0),
+            total_decisions=data.get('total_decisions', 0),
+            time_blocks=[
+                TimeBlockResponse(
+                    time_range=block.get('time_range'),
+                    main_topic=block.get('main_topic'),
+                    key_points=[
+                        (k.get('point', k.get('description', str(k))) if isinstance(k, dict) else str(k)) 
+                        for k in block.get('key_points', [])
+                    ],
+                    action_items=[
+                        ActionItemResponse(
+                            task=ai.get('task'),
+                            assigned_to=ai.get('assigned_to'),
+                            time_block=block.get('time_range')
+                        ) for ai in block.get('action_items', [])
+                    ],
+                    decisions=[
+                        DecisionResponse(
+                            decision=d.get('decision'),
+                            time_block=block.get('time_range')
+                        ) for d in block.get('decisions', [])
+                    ]
+                )
+                for block in data.get('time_blocks', [])
+            ],
+            graph_data=graph_data,
+            generated_at=datetime.fromisoformat(data.get('generated_at')) 
+                if data.get('generated_at') else datetime.utcnow()
+        )
+        
+        return response
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Failed to retrieve meeting: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to retrieve meeting")
+
+@router.delete("/{meeting_id}", status_code=204)
+async def delete_meeting(meeting_id: str, db: Session = Depends(get_db)):
+    """Delete a meeting and all associated data"""
+    try:
+        # Check if exists
+        meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+        if not meeting:
+            raise HTTPException(status_code=404, detail="Meeting not found")
+            
+        # Delete associated analysis and security (Cascade usually handles this, but explicit for safety)
+        db.query(Analysis).filter(Analysis.meeting_id == meeting_id).delete()
+        db.query(Security).filter(Security.meeting_id == meeting_id).delete()
+        db.delete(meeting)
+        db.commit()
+        
+        logger.info(f"ðŸ—‘ï¸ Deleted meeting: {meeting_id}")
+        return None
+        
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Delete failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to delete meeting")
+
+@router.get("/", response_model=List[dict])
+async def list_meetings(
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    db: Session = Depends(get_db)
+):
+    """List all meetings efficiently (Optimized JOIN)"""
+    try:
+        # Join Meeting and Analysis to avoid N+1 queries
+        # Outer join ensures we still see meetings currently processing (no Analysis yet)
+        results = db.query(Meeting, Analysis)\
+            .outerjoin(Analysis, Meeting.id == Analysis.meeting_id)\
+            .order_by(Meeting.created_at.desc())\
+            .offset(offset)\
+            .limit(limit)\
+            .all()
+        
+        response_list = []
+        for meeting, analysis in results:
+            summary = {'total_actions': 0, 'total_decisions': 0, 'status': 'processed'}
+            
+            if analysis and analysis.report_content:
+                data = analysis.report_content
+                summary = {
+                    'total_actions': data.get('total_actions', 0),
+                    'total_decisions': data.get('total_decisions', 0),
+                    'status': 'ready'
+                }
+            else:
+                summary['status'] = 'processing' # Or valid if just created
+            
+            response_list.append({
+                "meeting_id": meeting.id,
+                "room": meeting.room_id, # DB model has meeting_name and room_id
+                "time": meeting.meeting_time,
+                "participants": meeting.participants.split(',') if meeting.participants else [],
+                **summary,
+                "created_at": meeting.created_at.isoformat() if meeting.created_at else None
+            })
+        
+        return response_list
+        
+    except Exception as e:
+        logger.error(f"List meetings failed: {e}", exc_info=True)
+        raise HTTPException(status_code=500, detail="Failed to list meetings")
+
+
+============================================
+FILE: meeting-intelligence/services/llm_service.py
+============================================
+import ollama
+import json
+import re
+from typing import List, Dict
+from models.schemas import ChunkData, TimeBlockAnalysis, ActionItem, Decision, TimelineEvent, MeetingMetadata
+from config.settings import settings
+from utils.logger import setup_logger
+
+logger = setup_logger(__name__)
+
+class LLMService:
+    def __init__(self):
+        self.model = settings.OLLAMA_MODEL
+        self.base_url = settings.OLLAMA_BASE_URL
+        logger.info(f"ðŸ¤– Initializing LLM Service with model: {self.model}")
+        logger.info(f"ðŸ¤– LLM Service Initialized (Lazy connection to {self.base_url})")
+
+    @property
+    def max_retries(self):
+        return getattr(settings, 'LLM_MAX_RETRIES', 2)
+
+    def classify_meeting_type(self, sample_text: str) -> str:
+        """Classify meeting type from sample text"""
+        try:
+            prompt = f"""Analyze this meeting transcript and classify it into ONE category.
+
+TRANSCRIPT SAMPLE:
+{sample_text[:800]}
+
+Choose the MOST APPROPRIATE category:
+- Team Standup
+- Project Planning
+- Client Meeting
+- Board Meeting
+- Training Session
+- Interview
+- Sales Call
+- Brainstorming
+- General Discussion
+
+Respond with ONLY the category name."""
+            
+            response = ollama.generate(
+                model=self.model,
+                prompt=prompt,
+                options={"temperature": 0.1, "num_predict": 20}
+            )
+            meeting_type = response['response'].strip()
+            return meeting_type if meeting_type else "General Discussion"
+        except Exception as e:
+            logger.error(f"Failed to classify meeting type: {e}")
+            return "General Discussion"
+
+    def extract_metadata(self, raw_text: str) -> MeetingMetadata:
+        """Extract metadata from raw transcript text"""
+        logger.info("ðŸ” Extracting meeting metadata...")
+        
+        # Regex Extraction with improved patterns
+        date_match = re.search(r'Date:\s*(.+?)(?:\n|$)', raw_text, re.IGNORECASE)
+        room_match = re.search(r'Room(?:\s+Name)?:\s*(.+?)(?:\n|$)', raw_text, re.IGNORECASE)
+        participants_match = re.search(r'Participants?:\s*(.+?)(?:\n|$)', raw_text, re.IGNORECASE)
+        
+        date = date_match.group(1).strip() if date_match else "Unknown"
+        room_name = room_match.group(1).strip() if room_match else "Unknown"
+        participants_str = participants_match.group(1).strip() if participants_match else ""
+        
+        # Better participant parsing (handles comma and space-separated)
+        participants = []
+        if participants_str:
+            # Split by comma or multiple spaces
+            parts = re.split(r',|\s{2,}', participants_str)
+            participants = [p.strip() for p in parts if p.strip()]
+        
+        logger.info(f"âœ… Extracted: Date={date}, Room={room_name}, Participants={len(participants)}")
+        
+        # Executive Summary via LLM
+        summary = "Summary unavailable"
+        try:
+            # Get representative sample
+            summary_text = raw_text[:2500]
+            if len(raw_text) > 4000:
+                summary_text += "\n...\n" + raw_text[-1500:]
+
+            prompt = f"""Analyze this meeting transcript and generate a SHORT Executive Summary (2-3 sentences max) for an email notification.
+
+TRANSCRIPT:
+{summary_text}
+
+INSTRUCTIONS:
+- Write a concise paragraph (approx 50-75 words).
+- Focus on the MAIN GOAL and KEY OUTCOME.
+- Do NOT use bullet points or headers.
+- Sound professional and direct.
+
+EXAMPLE OUTPUT:
+The team discussed the Q3 product roadmap, finalizing the launch date for the mobile app features. Key decisions included deprioritizing the legacy API migration to focus on user retention metrics."""
+            
+            response = ollama.generate(
+                model=self.model, 
+                prompt=prompt, 
+                options={"temperature": 0.3, "num_predict": 100}
+            )
+            summary = response['response'].strip()
+        except Exception as e:
+            logger.error(f"âŒ Failed to generate summary: {e}")
+            
+        return MeetingMetadata(
+            date=date,
+            room_name=room_name,
+            participants=participants,
+            executive_summary=summary
+        )
+
+
+
+    def analyze_chunk(self, chunk: ChunkData, scenario: str = "meeting_notes", source_type: str = "upload") -> TimeBlockAnalysis:
+        logger.info(f"ðŸ” Analyzing chunk {chunk.chunk_id}: {chunk.start_time} - {chunk.end_time}")
+        lines_text = "\n".join([f"[{line.timestamp}] {line.speaker}: {line.text}" for line in chunk.lines])
+        
+        # Select prompt based on scenario
+        prompt = self._get_master_prompt(lines_text, chunk, scenario, source_type)
+        
+        try:
+            response = ollama.generate(
+                model=self.model, 
+                prompt=prompt, 
+                options={"temperature": 0.2, "num_predict": 4000}
+            )
+            response_text = response['response'].strip()
+            
+            # Clean markdown blocks and extra text
+            response_text = re.sub(r'```json\s*', '', response_text)
+            response_text = re.sub(r'```\s*', '', response_text)
+            response_text = response_text.strip()
+            
+            # Extract JSON object
+            json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
+            if json_match:
+                json_str = json_match.group()
+                data = json.loads(json_str)
+                
+                # Validate and clean data
+                data = self._validate_analysis_data(data, chunk)
+                
+                # Parse Graph Data
+                from models.schemas import GraphNode, GraphEdge
+                g_nodes = []
+                g_edges = []
+                if 'graph_data' in data:
+                    gd = data['graph_data']
+                    for n in gd.get('nodes', []):
+                        g_nodes.append(GraphNode(id=n.get('id'), label=n.get('label'), type=n.get('type', 'TOPIC')))
+                    for e in gd.get('edges', []):
+                        g_edges.append(GraphEdge(source=e.get('source'), target=e.get('target'), relation=e.get('relation')))
+
+                return TimeBlockAnalysis(
+                    time_range=data.get('time_range', f"{chunk.start_time} - {chunk.end_time}"),
+                    main_topic=data.get('main_topic', 'Discussion'),
+                    key_points=data.get('key_points', []),
+                    action_items=[ActionItem(**item) for item in data.get('action_items', [])],
+                    decisions=[Decision(**dec) for dec in data.get('decisions', [])],
+                    timeline_events=[TimelineEvent(**event) for event in data.get('timeline_events', [])],
+                    meeting_metadata=None,
+                    graph_nodes=g_nodes,
+                    graph_edges=g_edges
+                )
+            
+            logger.warning(f"âš ï¸ No valid JSON found in response for chunk {chunk.chunk_id}")
+            return self._create_fallback_analysis(chunk)
+            
+        except json.JSONDecodeError as e:
+            logger.error(f"âŒ JSON parsing failed for chunk {chunk.chunk_id}: {e}")
+            logger.debug(f"Response text: {response_text[:500]}")
+            return self._create_fallback_analysis(chunk)
+        except Exception as e:
+            logger.error(f"âŒ LLM analysis failed for chunk {chunk.chunk_id}: {e}")
+            return self._create_fallback_analysis(chunk)
+
+    def _validate_analysis_data(self, data: dict, chunk: ChunkData) -> dict:
+        """Validate and clean analysis data structure"""
+        validated = {
+            'time_range': data.get('time_range', f"{chunk.start_time} - {chunk.end_time}"),
+            'main_topic': data.get('main_topic', 'Discussion'),
+            'key_points': [
+                (k.get('point', k.get('description', str(k))) if isinstance(k, dict) else str(k))
+                for k in (data.get('key_points', []) if isinstance(data.get('key_points'), list) else [])
+            ],
+            'action_items': data.get('action_items', []) if isinstance(data.get('action_items'), list) else [],
+            'decisions': data.get('decisions', []) if isinstance(data.get('decisions'), list) else [],
+            'timeline_events': data.get('timeline_events', []) if isinstance(data.get('timeline_events'), list) else [],
+            'graph_data': data.get('graph_data', {}) # Pass through for processing above
+        }
+        
+        # Validate action items
+        validated['action_items'] = [
+            {
+                'task': item.get('task', ''),
+                'assigned_to': item.get('assigned_to', 'Unassigned'),
+                'deadline': item.get('deadline', 'Not specified')
+            }
+            for item in validated['action_items']
+            if isinstance(item, dict) and item.get('task')
+        ]
+        
+        # Validate decisions
+        validated['decisions'] = [
+            {
+                'decision': dec.get('decision', ''),
+                'rationale': dec.get('rationale', 'Not specified')
+            }
+            for dec in validated['decisions']
+            if isinstance(dec, dict) and dec.get('decision')
+        ]
+        
+        # Validate timeline events
+        validated['timeline_events'] = [
+            {
+                'event': event.get('event', ''),
+                'when': event.get('when', 'Not specified'),
+                'type': event.get('type', 'milestone')
+            }
+            for event in validated['timeline_events']
+            if isinstance(event, dict) and event.get('event')
+        ]
+        
+        return validated
+
+    def _create_fallback_analysis(self, chunk: ChunkData) -> TimeBlockAnalysis:
+        """Create a basic analysis when LLM fails"""
+        # Extract basic info from chunk
+        speakers = list(set([line.speaker for line in chunk.lines]))
+        sample_text = " ".join([line.text for line in chunk.lines[:3]])[:100]
+        
+        return TimeBlockAnalysis(
+            time_range=f"{chunk.start_time} - {chunk.end_time}",
+            main_topic=f"Discussion ({', '.join(speakers[:2])})",
+            key_points=[f"Discussion content: {sample_text}..."],
+            action_items=[],
+            decisions=[],
+            timeline_events=[]
+        )
+
+    def _get_master_prompt(self, text: str, chunk, scenario: str, source_type: str) -> str:
+        return f"""You are an intelligent analysis engine.
+STRICT RULES:
+1. Source: {source_type}
+2. Scenario: {scenario}
+
+INPUT TEXT:
+{text}
+
+BEHAVIOR:
+- IF scenario="meeting_notes": Identify participants, decisions, action_items. Graph: People->Tasks.
+- IF scenario="study_notes": Identify concepts, definitions. Graph: Concept->Concept (defines/related_to).
+- IF scenario="project_plan": Identify tasks, milestones. Graph: Task->Task (blocks/depends_on).
+- IF scenario="research_paper": Identify hypotheses, methods. Graph: Concept->Evidence.
+
+OUTPUT STRICT JSON:
+{{
+  "time_range": "{chunk.start_time} - {chunk.end_time}",
+  "main_topic": "Summary of this section",
+  "key_points": ["Point 1", "Point 2"],
+  "action_items": [ {{ "task": "Task or Implication", "assigned_to": "Owner or Context", "deadline": "Date or N/A" }} ],
+  "decisions": [ {{ "decision": "Decision or Conclusion", "rationale": "Why" }} ],
+  "timeline_events": [],
+  "graph_data": {{
+    "nodes": [ {{ "id": "UniqueId", "label": "Name", "type": "PERSON|CONCEPT|TASK|METRIC" }} ],
+    "edges": [ {{ "source": "id1", "target": "id2", "relation": "RELATES_TO|BLOCKS|ASSIGNED_TO" }} ]
+  }}
+}}"""
+
+    def analyze_chunks(self, chunks: List[ChunkData], scenario: str = "meeting_notes", source_type: str = "upload") -> List[TimeBlockAnalysis]:
+        """Analyze multiple chunks in parallel with retry logic"""
+        from concurrent.futures import ThreadPoolExecutor, as_completed
+        
+        logger.info(f"ðŸš€ Processing {len(chunks)} chunks with 4 workers. Scenario={scenario}")
+        results = [None] * len(chunks)
+        
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            future_to_chunk = {
+                executor.submit(self._analyze_with_retry, chunk, scenario, source_type): i 
+                for i, chunk in enumerate(chunks)
+            }
+            
+            for future in as_completed(future_to_chunk):
+                chunk_index = future_to_chunk[future]
+                try:
+                    results[chunk_index] = future.result()
+                except Exception as e:
+                    logger.error(f"âŒ Failed to analyze chunk {chunk_index + 1}: {e}")
+                    results[chunk_index] = self._create_fallback_analysis(chunks[chunk_index])
+        
+        logger.info("âœ… All chunks analyzed successfully")
+        return results
+    
+    def _analyze_with_retry(self, chunk: ChunkData, scenario: str, source_type: str) -> TimeBlockAnalysis:
+        """Analyze chunk with retry logic"""
+        import time
+        
+        retries = self.max_retries
+        for attempt in range(retries):
+            try:
+                return self.analyze_chunk(chunk, scenario, source_type)
+            except Exception as e:
+                if attempt == retries - 1:
+                    raise
+                logger.warning(f"âš ï¸ Chunk {chunk.chunk_id} attempt {attempt + 1} failed, retrying...")
+                time.sleep(1)
+
+
+============================================
+FILE: meeting-intelligence/services/ingestion_service.py
+============================================
+import re
+from pathlib import Path
+from typing import Dict, List, Optional
+from models.schemas import TranscriptData, TranscriptLine
+from utils.logger import setup_logger
+
+logger = setup_logger(__name__)
+
+class IngestionService:
+    # Metadata patterns to skip during parsing
+    METADATA_PATTERNS = [
+        r'^(?:Date|Time|Room|Participants|Topic):\s*.+',
+        r'^-{3,}',
+        r'^\[Meeting ended\]',
+        r'^\s*$'
+    ]
+    
+    # Maximum reasonable speaker name length
+    MAX_SPEAKER_NAME_LENGTH = 50
+    
+    @staticmethod
+    def normalize_timestamp(timestamp: str) -> str:
+        """Normalize timestamps to HH:MM:SS format"""
+        if not timestamp:
+            return "00:00:00"
+        
+        parts = timestamp.split(':')
+        if len(parts) == 2:  # MM:SS
+            return f"00:{parts[0].zfill(2)}:{parts[1].zfill(2)}"
+        elif len(parts) == 3:  # HH:MM:SS
+            return f"{parts[0].zfill(2)}:{parts[1].zfill(2)}:{parts[2].zfill(2)}"
+        else:
+            return "00:00:00"
+
+    @staticmethod
+    def read_pdf(filepath: str) -> str:
+        """Extract text from PDF"""
+        try:
+            from pypdf import PdfReader
+            reader = PdfReader(filepath)
+            text = ""
+            for page in reader.pages:
+                text += page.extract_text() + "\n"
+            return text
+        except ImportError:
+            logger.error("âŒ pypdf not installed. Cannot parse PDF.")
+            raise ValueError("PDF support missing")
+        except Exception as e:
+            logger.error(f"âŒ Failed to parse PDF: {e}")
+            raise
+
+    @staticmethod
+    def read_docx(filepath: str) -> str:
+        """Extract text from DOCX"""
+        try:
+            import docx
+            doc = docx.Document(filepath)
+            return "\n".join([para.text for para in doc.paragraphs])
+        except ImportError:
+            logger.error("âŒ python-docx not installed. Cannot parse DOCX.")
+            raise ValueError("DOCX support missing")
+        except Exception as e:
+            logger.error(f"âŒ Failed to parse DOCX: {e}")
+            raise
+
+    @staticmethod
+    def parse_file(filepath: str) -> TranscriptData:
+        """Smart parsing entry point for any file type"""
+        path = Path(filepath)
+        ext = path.suffix.lower()
+        
+        logger.info(f"ðŸ“„ Ingesting file: {filepath} ({ext})")
+        
+        content = ""
+        if ext == '.pdf':
+            content = IngestionService.read_pdf(filepath)
+        elif ext == '.docx':
+            content = IngestionService.read_docx(filepath)
+        else:
+            # Assume text/md
+            with open(path, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+                
+        # 1. Try to parse as a Meeting Transcript (with timestamps/speakers)
+        try:
+            return IngestionService.parse_transcript_text(content, path.stem)
+        except ValueError:
+            # 2. Fallback: Treat as a Genetic Document (Mind Map Source)
+            logger.info("â„¹ï¸ No dialogue structure found. Treating as generic document.")
+            return IngestionService.create_generic_document_data(content, path.stem)
+
+    @staticmethod
+    def create_generic_document_data(content: str, filename: str) -> TranscriptData:
+        """Convert raw text into a TranscriptData structure for compatibility"""
+        lines = []
+        # Split by paragraphs to create pseudo-chunks
+        paragraphs = [p.strip() for p in content.split('\n') if p.strip()]
+        
+        for i, para in enumerate(paragraphs):
+            # Arbitrary timestamp to maintain order
+            lines.append(TranscriptLine(
+                timestamp="00:00:00",
+                speaker="System", # Generic source
+                text=para
+            ))
+            
+        return TranscriptData(
+            room_id=filename.replace('_', ' ').title(), # Use filename as "Room Name"
+            meeting_time="Document Upload",
+            lines=lines,
+            speakers=["Document"],
+            raw_text=content
+        )
+
+    @staticmethod
+    def parse_transcript_text(content: str, default_room_name: str) -> TranscriptData:
+        """Parse text that is expected to be a transcript"""
+        # (Same logic as before, but operating on string content)
+        
+        # Extract metadata
+        metadata = IngestionService.extract_metadata(content)
+        
+        lines = []
+        for raw_line in content.split('\n'):
+            line = raw_line.strip()
+            if not line or IngestionService.is_metadata_line(line):
+                continue
+            
+            # Regex: [HH:MM:SS] Speaker: Text
+            match = re.match(r'^(?:\[?(\d{1,2}(?::\d{2})*(?::\d{2})?)\]?)?\s*([^:]+):\s*(.+)$', line)
+            
+            if match:
+                raw_timestamp = match.group(1)
+                speaker = match.group(2).strip().strip("[] ")
+                text = match.group(3).strip()
+                
+                if speaker.isdigit() or re.match(r'^\d+:\d+$', speaker): continue
+                if len(speaker) > IngestionService.MAX_SPEAKER_NAME_LENGTH: continue
+                
+                lines.append(TranscriptLine(
+                    timestamp=IngestionService.normalize_timestamp(raw_timestamp),
+                    speaker=speaker,
+                    text=text
+                ))
+        
+        if not lines:
+            raise ValueError("No valid dialogue lines found")
+            
+        speakers = list(set([line.speaker for line in lines]))
+        
+        return TranscriptData(
+            room_id=metadata['room_name'] if metadata['room_name'] != 'Unknown' else default_room_name,
+            meeting_time=metadata['date'] if metadata['date'] != 'Unknown' else 'Unknown',
+            lines=lines,
+            speakers=speakers,
+            raw_text=content
+        )
+
+    # ... (Keep existing helpers extract_metadata, is_metadata_line) ...
+
+    @staticmethod
+    def extract_metadata(content: str) -> Dict[str, any]:
+        metadata = {
+            'date': 'Unknown',
+            'room_name': 'Unknown',
+            'participants': [],
+            'topic': None
+        }
+        date_match = re.search(r'^Date:\s*(.+)$', content, re.MULTILINE | re.IGNORECASE)
+        room_match = re.search(r'^Room(?: Name)?:\s*(.+)$', content, re.MULTILINE | re.IGNORECASE)
+        participants_match = re.search(r'^Participants:\s*(.+)$', content, re.MULTILINE | re.IGNORECASE)
+        if date_match: metadata['date'] = date_match.group(1).strip()
+        if room_match: metadata['room_name'] = room_match.group(1).strip()
+        if participants_match:
+             p_str = participants_match.group(1).strip()
+             metadata['participants'] = [p.strip() for p in p_str.split(',') if p.strip()]
+        return metadata
+
+    @staticmethod
+    def is_metadata_line(line: str) -> bool:
+        return any(re.match(pattern, line, re.IGNORECASE) for pattern in IngestionService.METADATA_PATTERNS)
+
+    @staticmethod
+    def validate_transcript(data: TranscriptData) -> bool:
+        """Validate transcript data quality"""
+        if len(data.lines) == 0:
+            logger.error("âŒ Transcript has no lines")
+            return False
+        return True
+
+    # Legacy wrapper for existing calls if any
+    @staticmethod
+    def parse_transcript_file(filepath: str) -> TranscriptData:
+        return IngestionService.parse_file(filepath)
+
+
+============================================
+FILE: meeting-intelligence/services/tasks.py
+============================================
+from sqlalchemy.orm import Session
+from datetime import datetime
+import uuid
+import os
+import threading
+
+from services.ingestion_service import IngestionService
+from services.chunking_service import ChunkingService
+from services.llm_service import LLMService
+from services.graph_service import GraphService
+from services.db_service import DBService
+from services.report_service import ReportService
+from services.email_service import EmailService
+from database.connection import SessionLocal
+from utils.logger import setup_logger
+
+logger = setup_logger(__name__)
+
+# Try to import Celery, but make it optional
+try:
+    from celery_app import celery_app
+    CELERY_AVAILABLE = True
+    logger.info("âœ… Celery is available - using background processing")
+except ImportError:
+    CELERY_AVAILABLE = False
+    logger.warning("âš ï¸ Celery not available - using synchronous processing")
+
+
+
+def process_meeting_sync(file_path: str, recipient_emails: list = None, meeting_id: str = None, scenario: str = "meeting_notes", source_type: str = "upload"):
+    """
+    Synchronous processing (no Celery/Redis required).
+    Use this when Celery is not available.
+    """
+    logger.info(f"ðŸš€ Starting SYNC processing for: {file_path}")
+    logger.info(f"ðŸ“‹ Scenario: {scenario}, Source: {source_type}")
+
+    if meeting_id:
+        logger.info(f"ðŸ†” Using pre-generated Meeting ID: {meeting_id}")
+    
+    # Instantiate services
+    llm_service = LLMService()
+    graph_service = GraphService()
+    report_service = ReportService()
+    db_service = DBService()
+    email_service = EmailService()
+
+    db = SessionLocal()
+    
+    try:
+        # 1. Parse transcript
+        logger.info("ðŸ“„ Step 1: Parsing transcript...")
+        # (Ingestion logic remains SAME)
+        transcript_data = IngestionService.parse_file(file_path) # Use smart parser
+        transcript_data.raw_text = "\n".join([line.text for line in transcript_data.lines])
+        
+        # 2. Classify Meeting Type (Skip if PDF/Upload - use scenario as type)
+        logger.info("ðŸ·ï¸ Step 2: Classifying user intent...")
+        if source_type == "webhook":
+             # It's a real meeting, ask LLM what kind
+             sample_text = transcript_data.lines[0].text if transcript_data.lines else ""
+             meeting_type = llm_service.classify_meeting_type(sample_text)
+        else:
+             # It's a doc upload, use the selected scenario
+             meeting_type = scenario.replace('_', ' ').title()
+        
+        logger.info(f"   â†’ Meeting type: {meeting_type}")
+        
+        # 3. Extract Metadata
+        logger.info("ðŸ“ Step 3: Extracting metadata...")
+        metadata = llm_service.extract_metadata(transcript_data.raw_text)
+        transcript_data.meeting_metadata = metadata
+
+        # 4. Chunk transcript
+        logger.info("âœ‚ï¸ Step 4: Chunking transcript...")
+        chunks = ChunkingService.split_into_chunks(transcript_data)
+        
+        # 5. Analyze chunks
+        logger.info("ðŸ¤– Step 5: Analyzing with AI...")
+        time_blocks = llm_service.analyze_chunks(chunks, scenario=scenario, source_type=source_type)
+        
+        # 6. Generate meeting ID if not provided
+        if not meeting_id:
+            meeting_id = str(uuid.uuid4())
+
+        # 7. Store in Neo4j (optional)
+        try:
+            graph_service.store_meeting(transcript_data, time_blocks, meeting_id=meeting_id)
+        except Exception as e:
+            logger.warning(f"âš ï¸ Neo4j storage failed (continuing): {e}")
+        finally:
+            try:
+                graph_service.close()
+            except:
+                pass
+            
+        # 8. Generate report
+        logger.info("ðŸ“Š Step 7: Generating report...")
+        report = report_service.generate_report(meeting_id, transcript_data, time_blocks)
+        
+        # 9. Store in SQL database
+        logger.info("ðŸ’¾ Step 8: Saving to database...")
+        db_service.update_meeting_complete(db, meeting_id, transcript_data, report)
+        
+        # 10. Generate Share Link
+        security = db_service.create_share_token(db, meeting_id, 7)
+        
+        # 11. Send Emails
+        if recipient_emails:
+            summary_text = metadata.executive_summary or "Analysis complete."
+            meeting_title = f"[{meeting_type}] {transcript_data.room_id}"
+            
+            email_service.send_batch_reports(
+                emails=recipient_emails,
+                meeting_id=meeting_id,
+                share_token=security.share_token,
+                summary=summary_text,
+                meeting_title=meeting_title,
+                action_count=report.total_actions,
+                decision_count=report.total_decisions
+            )
+            
+        logger.info(f"âœ… Processing complete for meeting: {meeting_id}")
+        
+        return {
+            "status": "completed",
+            "meeting_id": meeting_id,
+            "action_items": report.total_actions,
+            "decisions": report.total_decisions
+        }
+        
+    except Exception as e:
+        logger.error(f"âŒ Processing failed: {e}", exc_info=True)
+        # (Error handling remains same)
+        try:
+            from database.models import Meeting
+            meeting = db.query(Meeting).filter(Meeting.id == meeting_id).first()
+            if meeting:
+                meeting.status = 'failed'
+                db.commit()
+        except:
+            pass
+        raise e
+    finally:
+        db.close()
+        if file_path and os.path.exists(file_path):
+            try:
+                if 'pi_one_' in file_path or 'tmp' in file_path.lower():
+                    os.unlink(file_path)
+            except:
+                pass
+
+
+def process_meeting_async_thread(file_path: str, recipient_emails: list = None, meeting_id: str = None, scenario: str = "meeting_notes", source_type: str = "upload"):
+    """
+    Process in a separate thread (when Celery not available).
+    Returns immediately while processing happens in background.
+    """
+    thread = threading.Thread(
+        target=process_meeting_sync,
+        args=(file_path, recipient_emails, meeting_id, scenario, source_type),
+        daemon=True
+    )
+    thread.start()
+    logger.info(f"ðŸ§µ Started background thread for meeting: {meeting_id}")
+
+
+# Celery task (only defined if Celery is available)
+if CELERY_AVAILABLE:
+    @celery_app.task(bind=True, max_retries=3, default_retry_delay=60)
+    def process_meeting_task(self, file_path: str, recipient_emails: list = None, meeting_id: str = None, scenario: str = "meeting_notes", source_type: str = "upload"):
+        """
+        Full automated pipeline using Celery.
+        """
+        try:
+            return process_meeting_sync(file_path, recipient_emails, meeting_id, scenario, source_type)
+        except Exception as e:
+            logger.error(f"âŒ Celery task failed: {e}", exc_info=True)
+            raise self.retry(exc=e)
+
+
+
+def queue_meeting_processing(file_path: str, recipient_emails: list = None, meeting_id: str = None):
+    """
+    Smart dispatcher - uses Celery if available, otherwise falls back to threading.
+    """
+    if CELERY_AVAILABLE:
+        try:
+            # Try to use Celery
+            process_meeting_task.delay(file_path, recipient_emails, meeting_id)
+            logger.info(f"ðŸ“¤ Queued via Celery: {meeting_id}")
+            return "celery"
+        except Exception as e:
+            logger.warning(f"âš ï¸ Celery queue failed, falling back to thread: {e}")
+    
+    # Fallback to threading
+    process_meeting_async_thread(file_path, recipient_emails, meeting_id)
+    return "thread"
+
+
+# Health check task
+def health_check():
+    """Simple health check"""
+    return {"status": "healthy", "timestamp": datetime.utcnow().isoformat()}
+
+
+============================================
+FILE: meeting-intelligence/services/graph_service.py
+============================================
+
+from neo4j import GraphDatabase
+from datetime import datetime
+import json
+import uuid
+from typing import List, Optional, Dict
+from models.schemas import TranscriptData, TimeBlockAnalysis
+from config.settings import settings
+from utils.logger import setup_logger
+
+logger = setup_logger(__name__)
+
+class GraphService:
+    """Handles Neo4j graph database operations"""
+    
+    def __init__(self):
+        self.driver = None
+        
+        # Check if Neo4j is enabled
+        if not getattr(settings, 'NEO4J_ENABLED', False):
+            logger.info("ℹ️ Neo4j disabled in settings (NEO4J_ENABLED=false)")
+            return
+        
+        logger.info(f"🔗 Connecting to Neo4j: {settings.NEO4J_URI}")
+        
+        try:
+            self.driver = GraphDatabase.driver(
+                settings.NEO4J_URI,
+                auth=(settings.NEO4J_USER, settings.NEO4J_PASSWORD)
+            )
+            self.driver.verify_connectivity()
+            logger.info("✅ Neo4j connected successfully")
+            self._setup_schema()
+        except Exception as e:
+            logger.warning(f"⚠️ Neo4j not available: {e}")
+            self.driver = None
+    
+    def _setup_schema(self):
+        """Setup Neo4j constraints and indexes"""
+        if not self.driver:
+            return
+        
+        with self.driver.session() as session:
+            # Unique constraints
+            constraints = [
+                "CREATE CONSTRAINT meeting_id IF NOT EXISTS FOR (m:Meeting) REQUIRE m.id IS UNIQUE",
+                "CREATE CONSTRAINT timeblock_id IF NOT EXISTS FOR (tb:TimeBlock) REQUIRE tb.id IS UNIQUE",
+                "CREATE CONSTRAINT action_id IF NOT EXISTS FOR (ai:ActionItem) REQUIRE ai.id IS UNIQUE",
+                "CREATE CONSTRAINT decision_id IF NOT EXISTS FOR (d:Decision) REQUIRE d.id IS UNIQUE",
+                "CREATE CONSTRAINT event_id IF NOT EXISTS FOR (e:TimelineEvent) REQUIRE e.id IS UNIQUE"
+            ]
+            
+            # Performance indexes
+            indexes = [
+                "CREATE INDEX speaker_name IF NOT EXISTS FOR (s:Speaker) ON (s.name)",
+                "CREATE INDEX meeting_time IF NOT EXISTS FOR (m:Meeting) ON (m.time)",
+                "CREATE INDEX action_status IF NOT EXISTS FOR (ai:ActionItem) ON (ai.status)",
+                "CREATE INDEX action_deadline IF NOT EXISTS FOR (ai:ActionItem) ON (ai.deadline)",
+                "CREATE INDEX event_when IF NOT EXISTS FOR (e:TimelineEvent) ON (e.when)"
+            ]
+            
+            for statement in constraints + indexes:
+                try:
+                    session.run(statement)
+                except Exception as e:
+                    logger.debug(f"Schema element exists: {e}")
+        
+        logger.info("✅ Neo4j schema initialized")
+    
+    def store_meeting(self, transcript_data: TranscriptData, 
+                     time_blocks: List[TimeBlockAnalysis], 
+                     meeting_id: str = None) -> str:
+        """Store meeting data in Neo4j with full graph structure"""
+        
+        if not self.driver:
+            logger.warning("⚠️ Skipping Neo4j storage (no connection)")
+            return str(uuid.uuid4())
+        
+        if not meeting_id:
+            meeting_id = str(uuid.uuid4())
+            
+        logger.info(f"💾 Storing meeting in Neo4j: {meeting_id}")
+        
+        try:
+            with self.driver.session() as session:
+                session.execute_write(
+                    self._store_meeting_tx,
+                    meeting_id,
+                    transcript_data,
+                    time_blocks
+                )
+            
+            logger.info(f"✅ Meeting stored successfully: {meeting_id}")
+            return meeting_id
+            
+        except Exception as e:
+            logger.error(f"❌ Failed to store meeting: {e}")
+            raise
+    
+    def _store_meeting_tx(self, tx, meeting_id: str, 
+                         transcript_data: TranscriptData,
+                         time_blocks: List[TimeBlockAnalysis]):
+        """Transaction function for atomic meeting storage"""
+        
+        # 1. Create Meeting node
+        tx.run("""
+            CREATE (m:Meeting {
+                id: $id,
+                room: $room,
+                time: $time,
+                created_at: datetime(),
+                total_speakers: $speaker_count
+            })
+        """, id=meeting_id,
+            room=transcript_data.room_id,
+            time=transcript_data.meeting_time,
+            speaker_count=len(transcript_data.speakers))
+        
+        # 2. Create Speaker nodes and link to meeting
+        for speaker in transcript_data.speakers:
+            tx.run("""
+                MERGE (s:Speaker {name: $name})
+                WITH s
+                MATCH (m:Meeting {id: $meeting_id})
+                CREATE (s)-[:PARTICIPATED_IN]->(m)
+            """, name=speaker, meeting_id=meeting_id)
+        
+        # 3. Create TimeBlocks and related entities
+        for i, block in enumerate(time_blocks):
+            timeblock_id = f"{meeting_id}_tb_{i}"
+            
+            # Sanitize key_points to ensure they are strings (Neo4j requires primitive arrays)
+            sanitized_key_points = []
+            for kp in block.key_points:
+                if isinstance(kp, dict):
+                    # If it's a dict, prefer 'point' or 'description', otherwise stringify
+                    sanitized_key_points.append(kp.get('point') or kp.get('description') or str(kp))
+                else:
+                    sanitized_key_points.append(str(kp))
+
+            # Create TimeBlock
+            tx.run("""
+                CREATE (tb:TimeBlock {
+                    id: $id,
+                    time_range: $time_range,
+                    main_topic: $main_topic,
+                    key_points: $key_points,
+                    sequence: $sequence
+                })
+                WITH tb
+                MATCH (m:Meeting {id: $meeting_id})
+                CREATE (m)-[:HAS_TIMEBLOCK {order: $sequence}]->(tb)
+            """, id=timeblock_id,
+                time_range=block.time_range,
+                main_topic=block.main_topic,
+                key_points=sanitized_key_points,  # Store as array of strings
+                sequence=i+1,
+                meeting_id=meeting_id)
+            
+            # Create ActionItem nodes
+            for j, action in enumerate(block.action_items):
+                action_id = f"{timeblock_id}_action_{j}"
+                tx.run("""
+                    CREATE (ai:ActionItem {
+                        id: $id,
+                        task: $task,
+                        assigned_to: $assigned_to,
+                        deadline: $deadline,
+                        status: 'pending',
+                        created_at: datetime()
+                    })
+                    WITH ai
+                    MATCH (tb:TimeBlock {id: $timeblock_id})
+                    CREATE (tb)-[:HAS_ACTION]->(ai)
+                """, id=action_id,
+                    task=action.task,
+                    assigned_to=action.assigned_to,
+                    deadline=action.deadline,
+                    timeblock_id=timeblock_id)
+                
+                # Link action to assignee
+                if action.assigned_to:
+                    tx.run("""
+                        MATCH (ai:ActionItem {id: $action_id})
+                        MERGE (s:Speaker {name: $assignee})
+                        CREATE (ai)-[:ASSIGNED_TO]->(s)
+                    """, action_id=action_id, assignee=action.assigned_to)
+            
+            # Create Decision nodes
+            for j, decision in enumerate(block.decisions):
+                decision_id = f"{timeblock_id}_dec_{j}"
+                tx.run("""
+                    CREATE (d:Decision {
+                        id: $id,
+                        decision: $decision,
+                        rationale: $rationale,
+                        made_at: datetime()
+                    })
+                    WITH d
+                    MATCH (tb:TimeBlock {id: $timeblock_id})
+                    CREATE (tb)-[:MADE_DECISION]->(d)
+                """, id=decision_id,
+                    decision=decision.decision,
+                    rationale=decision.rationale,
+                    timeblock_id=timeblock_id)
+            
+            # Create TimelineEvent nodes
+            for j, event in enumerate(block.timeline_events):
+                event_id = f"{timeblock_id}_event_{j}"
+                tx.run("""
+                    CREATE (e:TimelineEvent {
+                        id: $id,
+                        event: $event,
+                        when: $when,
+                        type: $type
+                    })
+                    WITH e
+                    MATCH (tb:TimeBlock {id: $timeblock_id})
+                    CREATE (tb)-[:HAS_EVENT]->(e)
+                """, id=event_id,
+                    event=event.event,
+                    when=event.when,
+                    type=event.type,
+                    timeblock_id=timeblock_id)
+    
+    def get_meeting(self, meeting_id: str) -> Optional[Dict]:
+        """Retrieve complete meeting data"""
+        if not self.driver:
+            return None
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (m:Meeting {id: $id})
+                OPTIONAL MATCH (s:Speaker)-[:PARTICIPATED_IN]->(m)
+                OPTIONAL MATCH (m)-[r:HAS_TIMEBLOCK]->(tb:TimeBlock)
+                OPTIONAL MATCH (tb)-[:HAS_ACTION]->(ai:ActionItem)
+                OPTIONAL MATCH (tb)-[:MADE_DECISION]->(d:Decision)
+                OPTIONAL MATCH (tb)-[:HAS_EVENT]->(e:TimelineEvent)
+                RETURN m,
+                       collect(DISTINCT s.name) as speakers,
+                       collect(DISTINCT {
+                           timeblock: tb,
+                           actions: collect(DISTINCT ai),
+                           decisions: collect(DISTINCT d),
+                           events: collect(DISTINCT e)
+                       }) as timeblocks
+                ORDER BY r.order
+            """, id=meeting_id)
+            
+            record = result.single()
+            if not record:
+                return None
+            
+            return {
+                'meeting': dict(record['m']),
+                'speakers': record['speakers'],
+                'timeblocks': record['timeblocks']
+            }
+    
+    def get_actions_by_person(self, person_name: str, status: str = None) -> List[Dict]:
+        """Get all action items for a person"""
+        if not self.driver:
+            return []
+        
+        query = """
+            MATCH (ai:ActionItem)-[:ASSIGNED_TO]->(s:Speaker {name: $name})
+            MATCH (tb:TimeBlock)-[:HAS_ACTION]->(ai)
+            MATCH (m:Meeting)-[:HAS_TIMEBLOCK]->(tb)
+        """
+        
+        if status:
+            query += " WHERE ai.status = $status"
+        
+        query += """
+            RETURN ai.task as task,
+                   ai.deadline as deadline,
+                   ai.status as status,
+                   m.time as meeting_time,
+                   m.room as meeting_room,
+                   tb.main_topic as topic
+            ORDER BY ai.deadline
+        """
+        
+        with self.driver.session() as session:
+            result = session.run(query, name=person_name, status=status)
+            return [dict(record) for record in result]
+    
+    def get_timeline_events(self, start_date: str = None, end_date: str = None) -> List[Dict]:
+        """Get all timeline events within date range"""
+        if not self.driver:
+            return []
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (e:TimelineEvent)
+                MATCH (tb:TimeBlock)-[:HAS_EVENT]->(e)
+                MATCH (m:Meeting)-[:HAS_TIMEBLOCK]->(tb)
+                RETURN e.event as event,
+                       e.when as when,
+                       e.type as type,
+                       m.time as meeting_time,
+                       tb.main_topic as topic
+                ORDER BY e.when
+            """)
+            
+            return [dict(record) for record in result]
+    
+    def search_decisions(self, keyword: str) -> List[Dict]:
+        """Search decisions by keyword"""
+        if not self.driver:
+            return []
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (d:Decision)
+                WHERE toLower(d.decision) CONTAINS toLower($keyword)
+                   OR toLower(d.rationale) CONTAINS toLower($keyword)
+                MATCH (tb:TimeBlock)-[:MADE_DECISION]->(d)
+                MATCH (m:Meeting)-[:HAS_TIMEBLOCK]->(tb)
+                RETURN d.decision as decision,
+                       d.rationale as rationale,
+                       m.time as meeting_time,
+                       tb.time_range as time_range,
+                       tb.main_topic as topic
+            """, keyword=keyword)
+            
+            return [dict(record) for record in result]
+    
+    def update_action_status(self, action_id: str, status: str) -> bool:
+        """Update action item status"""
+        if not self.driver:
+            return False
+        
+        valid_statuses = ['pending', 'in_progress', 'completed', 'cancelled']
+        if status not in valid_statuses:
+            logger.error(f"Invalid status: {status}")
+            return False
+        
+        with self.driver.session() as session:
+            result = session.run("""
+                MATCH (ai:ActionItem {id: $id})
+                SET ai.status = $status,
+                    ai.updated_at = datetime()
+                RETURN ai
+            """, id=action_id, status=status)
+            
+            return result.single() is not None
+    
+    def close(self):
+        """Close Neo4j connection"""
+        if self.driver:
+            self.driver.close()
+            logger.info("🔌 Neo4j connection closed")
+
+
+============================================
+FILE: meeting-intelligence/database/models.py
+============================================
+from sqlalchemy import Column, String, Integer, DateTime, ForeignKey, Text, JSON
+from sqlalchemy.orm import relationship
+from datetime import datetime
+import uuid
+from .connection import Base
+
+def generate_uuid():
+    return str(uuid.uuid4())
+
+class Meeting(Base):
+    __tablename__ = "meetings"
+
+    id = Column(String, primary_key=True, default=generate_uuid)
+    # Original meeting ID/Name from uploads (might be same as id or different)
+    meeting_name = Column(String, index=True) 
+    room_id = Column(String)
+    meeting_time = Column(String) # Keeping as string to match existing parsed format
+    participants = Column(String, nullable=True)  # Comma-separated list of participants
+    duration = Column(Integer, nullable=True)  # Meeting duration in seconds
+    status = Column(String, default="processing")  # processing, completed, failed
+    
+    # Metadata
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    # Relationships
+    security = relationship("Security", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+    analysis = relationship("Analysis", back_populates="meeting", uselist=False, cascade="all, delete-orphan")
+
+class Security(Base):
+    __tablename__ = "security"
+
+    id = Column(Integer, primary_key=True, index=True)
+    meeting_id = Column(String, ForeignKey("meetings.id"), unique=True)
+    share_token = Column(String, index=True)
+    expires_at = Column(DateTime)
+    generated_at = Column(DateTime, default=datetime.utcnow)
+    
+    meeting = relationship("Meeting", back_populates="security")
+
+class Analysis(Base):
+    __tablename__ = "analysis"
+
+    id = Column(Integer, primary_key=True, index=True)
+    meeting_id = Column(String, ForeignKey("meetings.id"), unique=True)
+    
+    # Storing the full JSON report structure for now to ease migration
+    # In a full normalized DB, we would break this down further (Transcripts, ActionItems, etc.)
+    # But for storing the LLM output efficiently without rewriting the entire app logic:
+    report_content = Column(JSON)
+    
+    meeting = relationship("Meeting", back_populates="analysis")
+
+class Transcript(Base):
+    __tablename__ = "transcripts"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    meeting_id = Column(String, ForeignKey("meetings.id"), unique=True)
+    content = Column(Text)
+
+
+============================================
+FILE: meeting-intelligence/config/settings.py
+============================================
+import os
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import Field, SecretStr
+from typing import Optional
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+class Settings(BaseSettings):
+    # App Settings
+    APP_NAME: str = "Pi One Intelligence"
+    APP_ENV: str = Field(default="development", description="development, staging, or production")
+    API_V1_STR: str = "/api/v1"
+    SECRET_KEY: SecretStr = Field(default="dev-secret-key-change-in-production", description="Secret key for JWT generation")
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 8  # 8 days
+    LOG_LEVEL: str = "INFO"
+    CHUNK_MINUTES: int = 5
+    DEBUG: bool = Field(default=False, description="Enable debug mode")
+    
+    # File Paths
+    OUTPUT_DIR: str = "data/outputs"
+    REPORTS_DIR: str = "data/reports"
+    UPLOAD_DIR: str = "data/uploads"
+    MAX_UPLOAD_SIZE_MB: int = 10
+    
+    # Database - PostgreSQL (for production)
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = "password"
+    POSTGRES_SERVER: str = "localhost"
+    POSTGRES_PORT: str = "5432"
+    POSTGRES_DB: str = "meeting_intelligence"
+    
+    @property
+    def SQLALCHEMY_DATABASE_URI(self) -> str:
+        return f"postgresql://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+    
+    # Neo4j (Optional Graph Database)
+    NEO4J_URI: str = "bolt://localhost:7687"
+    NEO4J_USER: str = "neo4j"
+    NEO4J_PASSWORD: str = "password"
+    NEO4J_ENABLED: bool = False  # Disable by default, enable if Neo4j is available
+    
+    # AI / LLM
+    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    OLLAMA_MODEL: str = "llama3:latest"
+    LLM_MAX_RETRIES: int = 2
+    LLM_TIMEOUT: int = 120  # seconds
+    
+    # Redis & Celery
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+    REDIS_DB: int = 0
+    
+    @property
+    def CELERY_BROKER_URL(self) -> str:
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+        
+    @property
+    def CELERY_RESULT_BACKEND(self) -> str:
+        return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+
+    # OAuth - Zoom
+    ZOOM_CLIENT_ID: Optional[str] = None
+    ZOOM_CLIENT_SECRET: Optional[str] = None
+    ZOOM_REDIRECT_URI: Optional[str] = None
+
+    # OAuth - Google
+    GOOGLE_CLIENT_ID: Optional[str] = None
+    GOOGLE_CLIENT_SECRET: Optional[str] = None
+    GOOGLE_REDIRECT_URI: Optional[str] = None
+    
+    # OAuth - Teams
+    TEAMS_CLIENT_ID: Optional[str] = None
+    TEAMS_CLIENT_SECRET: Optional[str] = None
+    TEAMS_REDIRECT_URI: Optional[str] = None
+    
+    # Email (SMTP)
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = 587
+    SMTP_USER: Optional[str] = None
+    SMTP_PASSWORD: Optional[str] = None
+    SMTP_FROM_NAME: str = "Pi One Intelligence"
+    SMTP_TLS: bool = True
+
+    # Frontend
+    FRONTEND_URL: str = "http://localhost:5174"
+    
+    # CORS
+    CORS_ORIGINS: str = ""  # Comma-separated additional origins
+    
+    # Rate Limiting
+    RATE_LIMIT_REQUESTS: int = 100  # per minute
+    RATE_LIMIT_ENABLED: bool = True
+
+    # Logging
+    LOG_FORMAT: str = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    LOG_FILE: Optional[str] = None  # Set to enable file logging
+
+    model_config = SettingsConfigDict(
+        env_file=".env", 
+        env_file_encoding="utf-8", 
+        extra="ignore", 
+        case_sensitive=True
+    )
+
+    def is_production(self) -> bool:
+        return self.APP_ENV == "production"
+    
+    def is_development(self) -> bool:
+        return self.APP_ENV == "development"
+
+
+# Create settings instance
+settings = Settings()
+
+# Validate critical settings in production
+if settings.is_production():
+    if settings.SECRET_KEY.get_secret_value() == "dev-secret-key-change-in-production":
+        import warnings
+        warnings.warn("âš ï¸ Using default SECRET_KEY in production! Please set a secure key.")
+
+
+============================================
+FILE: meeting-intelligence/frontend/src/App.jsx
+============================================
+import React from 'react';
+import { Routes, Route, useNavigate, Link } from 'react-router-dom';
+import MeetingReport from './pages/MeetingReport';
+import { Upload, FileText, ArrowRight, Loader2, List, Mail, CheckCircle, Clock, AlertCircle } from 'lucide-react';
+import { uploadAndAnalyze, getMeetings } from './services/api';
+
+// Meeting List Page
+function MeetingList() {
+    const [meetings, setMeetings] = React.useState([]);
+    const [loading, setLoading] = React.useState(true);
+    const [error, setError] = React.useState(null);
+    const navigate = useNavigate();
+
+    React.useEffect(() => {
+        loadMeetings();
+    }, []);
+
+    const loadMeetings = async () => {
+        try {
+            setLoading(true);
+            const data = await getMeetings();
+            setMeetings(data);
+        } catch (err) {
+            console.error('Failed to load meetings:', err);
+            setError('Failed to load meetings');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const getStatusIcon = (status) => {
+        switch (status) {
+            case 'ready':
+            case 'completed':
+                return <CheckCircle size={16} className="text-emerald-400" />;
+            case 'processing':
+                return <Clock size={16} className="text-amber-400 animate-pulse" />;
+            default:
+                return <AlertCircle size={16} className="text-red-400" />;
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-center">
+                <Loader2 className="w-12 h-12 text-blue-400 animate-spin" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6">
+            <div className="max-w-4xl mx-auto">
+                <div className="flex items-center justify-between mb-8">
+                    <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400">
+                        Meeting History
+                    </h1>
+                    <Link
+                        to="/"
+                        className="px-4 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors"
+                    >
+                        + New Analysis
+                    </Link>
+                </div>
+
+                {error && (
+                    <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 mb-6 text-red-200">
+                        {error}
+                    </div>
+                )}
+
+                {meetings.length === 0 ? (
+                    <div className="bg-slate-800/50 rounded-xl p-12 text-center">
+                        <FileText size={48} className="mx-auto text-slate-600 mb-4" />
+                        <p className="text-slate-400">No meetings analyzed yet</p>
+                        <Link
+                            to="/"
+                            className="mt-4 inline-block px-6 py-2 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-medium transition-colors"
+                        >
+                            Upload your first transcript
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="space-y-3">
+                        {meetings.map((meeting) => (
+                            <div
+                                key={meeting.meeting_id}
+                                onClick={() => navigate(`/meeting/${meeting.meeting_id}`)}
+                                className="bg-slate-800/50 backdrop-blur border border-slate-700 rounded-xl p-4 hover:bg-slate-700/50 cursor-pointer transition-all group"
+                            >
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        {getStatusIcon(meeting.status)}
+                                        <div>
+                                            <h3 className="font-medium text-white group-hover:text-blue-300 transition-colors">
+                                                {meeting.room || 'Untitled Meeting'}
+                                            </h3>
+                                            <p className="text-sm text-slate-400">
+                                                {meeting.time || 'Unknown time'}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-6 text-sm">
+                                        <div className="text-center">
+                                            <p className="text-blue-400 font-semibold">{meeting.total_actions || 0}</p>
+                                            <p className="text-slate-500 text-xs">Actions</p>
+                                        </div>
+                                        <div className="text-center">
+                                            <p className="text-emerald-400 font-semibold">{meeting.total_decisions || 0}</p>
+                                            <p className="text-slate-500 text-xs">Decisions</p>
+                                        </div>
+                                        <ArrowRight size={16} className="text-slate-600 group-hover:text-blue-400 transition-colors" />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+}
+
+// Home Page with Upload
+function Home() {
+    const [file, setFile] = React.useState(null);
+    const [email, setEmail] = React.useState('');
+    const [analyzing, setAnalyzing] = React.useState(false);
+    const [uploadProgress, setUploadProgress] = React.useState(0);
+    const [queued, setQueued] = React.useState(false);
+    const [queuedId, setQueuedId] = React.useState(null);
+    const [scenario, setScenario] = React.useState('meeting_notes');
+    const navigate = useNavigate();
+
+    const handleFileChange = (e) => {
+        if (e.target.files) {
+            setFile(e.target.files[0]);
+            setQueued(false);
+        }
+    };
+
+    const handleUpload = async () => {
+        if (!file) return;
+
+        setAnalyzing(true);
+        setUploadProgress(0);
+
+        try {
+            const response = await uploadAndAnalyze(file, email || null, scenario, setUploadProgress);
+            const meetingId = response.meeting_id;
+
+            if (response.status === 'queued') {
+                // Background processing - show queued state
+                setQueued(true);
+                setQueuedId(meetingId);
+            } else {
+                // Immediate redirect
+                navigate(`/meeting/${meetingId}`);
+            }
+        } catch (error) {
+            console.error("Upload failed", error);
+            alert("Analysis failed. Please check if the API server is running.");
+        } finally {
+            setAnalyzing(false);
+        }
+    };
+
+    const handleViewReport = () => {
+        if (queuedId) {
+            navigate(`/meeting/${queuedId}`);
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white flex items-center justify-center p-6">
+            <div className="max-w-xl w-full">
+                <div className="text-center mb-10">
+                    <h1 className="text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 mb-4">
+                        Pi One
+                    </h1>
+                    <p className="text-slate-400 text-lg">Universal Meeting Intelligence</p>
+                </div>
+
+                <div className="bg-slate-800/50 backdrop-blur-xl border border-slate-700 rounded-2xl p-8 shadow-2xl">
+                    {queued ? (
+                        <div className="text-center py-8">
+                            <CheckCircle size={64} className="mx-auto text-emerald-400 mb-4" />
+                            <h2 className="text-2xl font-bold text-white mb-2">Analysis Queued!</h2>
+                            <p className="text-slate-400 mb-6">
+                                Your transcript is being processed in the background.
+                                {email && ` You'll receive an email at ${email} when ready.`}
+                            </p>
+                            <div className="flex gap-3 justify-center">
+                                <button
+                                    onClick={handleViewReport}
+                                    className="px-6 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-medium transition-colors"
+                                >
+                                    View Report Status
+                                </button>
+                                <button
+                                    onClick={() => { setQueued(false); setFile(null); }}
+                                    className="px-6 py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-medium transition-colors"
+                                >
+                                    Upload Another
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="border-2 border-dashed border-slate-600 rounded-xl p-10 flex flex-col items-center justify-center hover:border-blue-500/50 hover:bg-slate-700/30 transition-all group cursor-pointer relative">
+                                <input
+                                    type="file"
+                                    accept=".txt,.pdf,.docx"
+                                    onChange={handleFileChange}
+                                    className="absolute inset-0 opacity-0 cursor-pointer"
+                                    disabled={analyzing}
+                                />
+
+                                {file ? (
+                                    <div className="flex flex-col items-center">
+                                        <FileText size={48} className="text-emerald-400 mb-4" />
+                                        <p className="text-lg font-medium text-emerald-100">{file.name}</p>
+                                        <p className="text-sm text-emerald-500/70 mt-1">Ready to analyze</p>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <Upload size={48} className="text-slate-500 group-hover:text-blue-400 transition-colors mb-4" />
+                                        <p className="text-lg font-medium text-slate-300">Drop transcript, PDF, or Word Doc</p>
+                                        <p className="text-sm text-slate-500 mt-1">or click to browse</p>
+                                    </>
+                                )}
+                            </div>
+
+                            {file && (
+                                <>
+                                    {/* Scenario Selection */}
+                                    <div className="mt-4">
+                                        <label className="block text-sm text-slate-400 mb-2">
+                                            Document Type / Scenario
+                                        </label>
+                                        <select
+                                            value={scenario}
+                                            onChange={(e) => setScenario(e.target.value)}
+                                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white focus:outline-none focus:border-blue-500 transition-colors"
+                                            disabled={analyzing}
+                                        >
+                                            <option value="meeting_notes">Meeting Transcript</option>
+                                            <option value="study_notes">Study Notes & Concepts</option>
+                                            <option value="project_plan">Project Plan & Tasks</option>
+                                            <option value="research_paper">Research Paper</option>
+                                            <option value="business_document">Business Document</option>
+                                        </select>
+                                    </div>
+
+                                    {/* Email Input */}
+                                    <div className="mt-4">
+                                        <label className="block text-sm text-slate-400 mb-2">
+                                            <Mail size={14} className="inline mr-1" />
+                                            Email for report notification (optional)
+                                        </label>
+                                        <input
+                                            type="email"
+                                            value={email}
+                                            onChange={(e) => setEmail(e.target.value)}
+                                            placeholder="your@email.com"
+                                            className="w-full px-4 py-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+                                            disabled={analyzing}
+                                        />
+                                    </div>
+
+                                    {/* Progress Bar */}
+                                    {analyzing && uploadProgress > 0 && (
+                                        <div className="mt-4">
+                                            <div className="h-2 bg-slate-700 rounded-full overflow-hidden">
+                                                <div
+                                                    className="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300"
+                                                    style={{ width: `${uploadProgress}%` }}
+                                                />
+                                            </div>
+                                            <p className="text-xs text-slate-500 mt-1 text-center">{uploadProgress}% uploaded</p>
+                                        </div>
+                                    )}
+
+                                    <button
+                                        onClick={handleUpload}
+                                        disabled={analyzing}
+                                        className="w-full mt-6 bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 text-white font-semibold py-4 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    >
+                                        {analyzing ? (
+                                            <>
+                                                <Loader2 className="animate-spin" />
+                                                Processing...
+                                            </>
+                                        ) : (
+                                            <>
+                                                Start Analysis
+                                                <ArrowRight size={20} />
+                                            </>
+                                        )}
+                                    </button>
+                                </>
+                            )}
+                        </>
+                    )}
+                </div>
+
+                <div className="mt-8 flex justify-center">
+                    <Link
+                        to="/meetings"
+                        className="flex items-center gap-2 text-slate-400 hover:text-blue-400 transition-colors"
+                    >
+                        <List size={18} />
+                        View Meeting History
+                    </Link>
+                </div>
+
+                <div className="mt-4 text-center text-slate-500 text-sm">
+                    <p>Privacy First. AI Analytics. Instant Insights.</p>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+function App() {
+    return (
+        <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/meetings" element={<MeetingList />} />
+            <Route path="/meeting/:meetingId" element={<MeetingReport />} />
+        </Routes>
+    );
+}
+
+export default App;

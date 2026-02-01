@@ -1,0 +1,82 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_125255",
+    "room": "Conference Room A - Innovation Hub",
+    "time": "January 15, 2026",
+    "participants": [
+      "Rationale",
+      "Decision",
+      "Sarah",
+      "Mike",
+      "David",
+      "Action Item",
+      "Emma"
+    ],
+    "generated_at": "2026-01-03T12:52:57.396910"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:09:00 - 00:09:07",
+      "main_topic": "Smart Home App launch",
+      "key_points": [
+        "Target launch date is March 10th, 2026",
+        "Need to freeze new features by February 1st for a stable release",
+        "Cloud provider for video storage needs to be finalized (AWS S3 or Azure Blob)"
+      ],
+      "action_items": [
+        {
+          "task": "Lock the scope",
+          "assigned_to": "Sarah"
+        },
+        {
+          "task": "Beta testing phase",
+          "assigned_to": "David"
+        },
+        {
+          "task": "Finalize cloud provider for video storage",
+          "assigned_to": "Team"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Freeze new features by February 1st"
+        },
+        {
+          "decision": "Lock the scope"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Lock the scope",
+      "assigned_to": "Sarah",
+      "time_block": "00:09:00 - 00:09:07"
+    },
+    {
+      "task": "Beta testing phase",
+      "assigned_to": "David",
+      "time_block": "00:09:00 - 00:09:07"
+    },
+    {
+      "task": "Finalize cloud provider for video storage",
+      "assigned_to": "Team",
+      "time_block": "00:09:00 - 00:09:07"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Freeze new features by February 1st",
+      "time_block": "00:09:00 - 00:09:07"
+    },
+    {
+      "decision": "Lock the scope",
+      "time_block": "00:09:00 - 00:09:07"
+    }
+  ]
+}

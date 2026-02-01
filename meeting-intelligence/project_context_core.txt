@@ -1,0 +1,296 @@
+
+================================================================================
+PROJECT ARCHITECTURE PLAN & CORE FILES
+================================================================================
+
+PROJECT OVERVIEW:
+This is a Meeting & Document Intelligence Platform ("Pi One").
+It processes uploaded documents (PDF, DOCX, TXT) or real-time meetings using specific "Scenarios" (Study Notes, Project Plan, Meeting, etc.).
+
+ARCHITECTURE FLOW:
+1.  **Upload**: User uploads file + selects Scenario (e.g., "study_notes").
+2.  **Route**: `DocumentRouter` picks the right `BaseProcessor` subclass.
+3.  **Analyze (Orchestration)**:
+    a.  `extract_structured_data()`: LLM extracts JSON (Concepts, Tasks, etc.).
+    b.  `build_graph()`: Converts extraction to a Graph (Nodes + Edges).
+    c.  `generate_summary()`: Creates a text summary.
+4.  **Persist**: Results saved to SQLite via SQLAlchemy (`DocumentAnalysis` model).
+5.  **Response**: API returns the result, including `graph_data`.
+6.  **Frontend**: React app renders `MindMap`, `KnowledgeGraph`, or `KanbanBoard`.
+
+CURRENT ISSUE:
+User reports that data extraction works (stats show "8 Concepts"), but the Knowledge Graph visualization is empty ("0 nodes") on the frontend. This suggests a disconnect in how the graph is built, saved, or sent to the frontend.
+
+BELOW ARE THE CORE CODE FILES FOR DEBUGGING:
+
+================================================================================
+1. CORE TYPES (core/types.py)
+   Defines the Enums for Scenarios and Node/Edge types.
+================================================================================
+from enum import Enum
+
+class SourceType(str, Enum):
+    WEBHOOK = "webhook"
+    UPLOAD = "upload"
+    API = "api"
+
+class ScenarioType(str, Enum):
+    MEETING = "meeting"
+    STUDY_NOTES = "study_notes"
+    PROJECT_PLAN = "project_plan"
+    RESEARCH_PAPER = "research_paper"
+    BUSINESS_DOC = "business_document"
+
+class NodeType(str, Enum):
+    TOPIC = "topic"
+    CONCEPT = "concept"
+    DEFINITION = "definition"
+    TASK = "task"
+    MILESTONE = "milestone"
+    RISK = "risk"
+    # ... (others)
+
+class EdgeType(str, Enum):
+    RELATES_TO = "relates_to"
+    DEFINES = "defines"
+    DEPENDS_ON = "depends_on"
+    # ... (others)
+
+
+================================================================================
+2. CORE MODELS (core/models.py)
+   Defines the Graph, Node, and Analysis structures.
+================================================================================
+from dataclasses import dataclass, field
+from typing import List, Dict, Any, Optional
+import datetime
+import uuid
+from core.types import ScenarioType, NodeType, EdgeType
+
+@dataclass
+class GraphNode:
+    id: str
+    label: str
+    type: NodeType
+    properties: Dict[str, Any] = field(default_factory=dict)
+    
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "id": self.id,
+            "label": self.label,
+            "type": self.type.value,
+            "properties": self.properties
+        }
+
+@dataclass
+class GraphEdge:
+    source: str
+    target: str
+    relation: EdgeType
+    properties: Dict[str, Any] = field(default_factory=dict)
+    
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "source": self.source,
+            "target": self.target,
+            "relation": self.relation.value,
+            "properties": self.properties
+        }
+
+@dataclass
+class Graph:
+    nodes: List[GraphNode] = field(default_factory=list)
+    edges: List[GraphEdge] = field(default_factory=list)
+    
+    def add_node(self, node: GraphNode) -> None:
+        if not any(n.id == node.id for n in self.nodes):
+            self.nodes.append(node)
+            
+    def add_edge(self, edge: GraphEdge) -> None:
+        if not any(e.source == edge.source and e.target == edge.target and e.relation == edge.relation for e in self.edges):
+            self.edges.append(edge)
+            
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "nodes": [n.to_dict() for n in self.nodes],
+            "edges": [e.to_dict() for e in self.edges]
+        }
+
+@dataclass
+class AnalysisResult:
+    document_id: str
+    scenario: ScenarioType
+    summary: str
+    structured_data: Dict[str, Any]
+    graph: Graph
+    # ... processing_time, etc.
+
+
+================================================================================
+3. PROCESSOR BASE CLASS (services/processors/base.py)
+   The validation logic and pipeline.
+================================================================================
+from abc import ABC, abstractmethod
+from typing import Dict, Any
+import time
+
+class BaseProcessor(ABC):
+    def __init__(self, llm_service=None):
+        self.llm_service = llm_service
+        self.scenario = self.get_scenario()
+        
+    @abstractmethod
+    def get_scenario(self): pass
+    
+    @abstractmethod
+    def extract_structured_data(self, document): pass
+    
+    @abstractmethod
+    def build_graph(self, structured_data): pass
+    
+    def analyze(self, document):
+        # Step 1: Extract
+        structured_data = self.extract_structured_data(document)
+        
+        # Step 2: Build Graph
+        graph = self.build_graph(structured_data)
+        
+        # Step 3: Summary
+        summary = self.generate_summary(structured_data)
+        
+        return AnalysisResult(
+            document_id=document.id,
+            scenario=self.scenario,
+            summary=summary,
+            structured_data=structured_data,
+            graph=graph
+        )
+
+
+================================================================================
+4. STUDY NOTES PROCESSOR (services/processors/study_notes.py)
+   The specific implementation that is seemingly failing to show graph.
+================================================================================
+from services.processors.base import BaseProcessor, sanitize_node_id
+from core.models import Graph
+from core.types import ScenarioType, NodeType, EdgeType
+
+class StudyNotesProcessor(BaseProcessor):
+    def get_scenario(self): return ScenarioType.STUDY_NOTES
+    
+    def extract_structured_data(self, document):
+        # Call LLM to get JSON of concepts
+        # Returns dict with keys: 'concepts', 'definitions', 'relationships'
+        return { "concepts": [...], "definitions": [...], "relationships": [...] }
+        
+    def build_graph(self, data):
+        graph = Graph()
+        concept_map = {}
+        
+        # Add Concept Nodes
+        for c in data.get("concepts", []):
+            name = c.get('name')
+            cid = f"con_{sanitize_node_id(name)}"
+            graph.add_node(self.create_node(cid, name, NodeType.CONCEPT))
+            concept_map[name] = cid
+            
+        # Add Relationships
+        for rel in data.get("relationships", []):
+            src = concept_map.get(rel.get('source'))
+            tgt = concept_map.get(rel.get('target'))
+            if src and tgt:
+                graph.add_edge(self.create_edge(src, tgt, EdgeType.RELATES_TO))
+                
+        return graph
+
+
+================================================================================
+5. DATABASE REPOSITORY (database/repository.py)
+   Saves the result to SQLite.
+================================================================================
+class DocumentRepository:
+    def save_analysis(self, result: AnalysisResult):
+        # ... check existing ...
+        
+        # Saving Logic
+        db_analysis = DocumentAnalysis(
+            document_id=result.document_id,
+            summary=result.summary,
+            structured_data=result.structured_data,
+            graph_data=result.graph.to_dict()  # <--- Helper converts Graph object to Dict
+        )
+        self.db.add(db_analysis)
+        self.db.commit()
+
+
+================================================================================
+6. API ROUTE (api/routes/documents.py)
+   Returns data to Frontend.
+================================================================================
+@router.get("/{document_id}")
+async def get_document(document_id: str, db: Session = Depends(get_db)):
+    doc = db.query(Document).filter(Document.id == document_id).first()
+    analysis = db.query(DocumentAnalysis).filter(DocumentAnalysis.document_id == document_id).first()
+    
+    graph_data = {"nodes": [], "edges": []}
+    if analysis and analysis.graph_data:
+        if isinstance(analysis.graph_data, dict):
+            graph_data = {
+                "nodes": analysis.graph_data.get("nodes", []),
+                "edges": analysis.graph_data.get("edges", [])
+            }
+            
+    return {
+        "meeting_id": doc.id,
+        "scenario": doc.scenario,
+        "graph_data": graph_data,
+        "report": {
+            "structured_data": analysis.structured_data,
+            "graph_data": graph_data
+        }
+    }
+
+
+================================================================================
+7. FRONTEND ORCHESTRATION (App.jsx & MeetingReport.jsx)
+   Navigation and State Flow.
+================================================================================
+// App.jsx
+const [visualization, setVisualization] = React.useState('mindmap'); // user choice
+navigate(`/meeting/${docId}?view=${visualization}`);
+
+// MeetingReport.jsx
+const [searchParams] = useSearchParams();
+const viewMode = searchParams.get('view') || 'mindmap';
+
+// Render Logic
+<div className="w-full h-full relative">
+    {viewMode === 'graph' && (
+        <KnowledgeGraph
+            graphData={
+                result.graph_data ||
+                result.report?.graph_data ||
+                { nodes: [], edges: [] }
+            }
+        />
+    )}
+</div>
+
+================================================================================
+8. FRONTEND COMPONENT (KnowledgeGraph.jsx)
+   Renders the nodes using React Flow.
+================================================================================
+const KnowledgeGraph = ({ graphData }) => {
+    const { initialNodes, initialEdges } = useMemo(() => {
+        const rawNodes = graphData?.nodes || [];
+        // Map rawNodes to ReactFlow nodes...
+        if (rawNodes.length === 0) return { initialNodes: [], initialEdges: [] };
+        // ... mapping logic ...
+    }, [graphData]);
+    
+    if (!graphData || !graphData.nodes || graphData.nodes.length === 0) {
+        return <EmptyState />; // User sees this ("No Knowledge Graph Data")
+    }
+    
+    return <ReactFlow nodes={nodes} edges={edges} ... />;
+};

@@ -1,0 +1,71 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260102_225805",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Meera",
+      "Arun",
+      "Priya"
+    ],
+    "generated_at": "2026-01-02T22:58:07.047602"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 1
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural fest planning",
+      "key_points": [
+        "The main problem is the exams, with people having mid-terms on the same days.",
+        "There's a possibility of postponing the exams by three or four days.",
+        "The commerce department also has their annual function that week."
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Confirm with Karthik for DJ services",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Book sound equipment and contact food truck vendors",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Budget cut by ₹5,000"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm with Karthik for DJ services",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Book sound equipment and contact food truck vendors",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Budget cut by ₹5,000",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

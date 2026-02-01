@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_115813",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Arun",
+      "Meera",
+      "Priya"
+    ],
+    "generated_at": "2026-01-03T11:58:13.913268"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exam postponement confirmation needed for guest speaker talk",
+        "Backup plan for events in case of exam postponement failure",
+        "Budget cuts necessary to reduce expenses"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today for exam postponement confirmation",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Confirm DJ and equipment booking with Karthik and AV club",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups to recruit volunteers",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Karthik will be the DJ, saving ₹8,000"
+        },
+        {
+          "decision": "Saturday meeting at 6 PM to finalize plans"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today for exam postponement confirmation",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm DJ and equipment booking with Karthik and AV club",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups to recruit volunteers",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Karthik will be the DJ, saving ₹8,000",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Saturday meeting at 6 PM to finalize plans",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

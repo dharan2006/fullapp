@@ -1,0 +1,97 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background-color: #020617;
+  /* Very dark slate, almost black */
+}
+
+html,
+body {
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  margin: 0px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: white;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- LiveKit Theme Overrides (Premium Dark Mode) --- */
+:root {
+  /* Main Backgrounds */
+  --lk-bg: #0f172a;
+  /* Slate 900 - Panel Background */
+  --lk-bg2: #1e293b;
+  /* Slate 800 - Secondary/Hover */
+
+  /* Text Colors */
+  --lk-fg: #f8fafc;
+  /* Slate 50 */
+  --lk-fg2: #94a3b8;
+  /* Slate 400 */
+  --lk-fg3: #64748b;
+  /* Slate 500 */
+
+  /* Borders */
+  --lk-border-color: #334155;
+  /* Slate 700 */
+
+  /* Accent Color (Pink/Purple) */
+  --lk-accent-bg: #db2777;
+  /* Pink 600 */
+  --lk-accent-fg: #ffffff;
+
+  /* Control Bar */
+  --lk-control-bar-bg: #1e293b;
+  --lk-control-bar-border: rgba(255, 255, 255, 0.1);
+  --lk-control-bar-hover-bg: #334155;
+  --lk-control-bar-height: 72px;
+
+  /* Grid & Layout */
+  --lk-grid-gap: 12px;
+  --lk-border-radius: 16px;
+
+  /* Participant Tile */
+  --lk-participant-bg: #000000;
+
+  /* Buttons */
+  --lk-button-bg: #334155;
+  --lk-button-fg: #ffffff;
+  --lk-button-hover-bg: #475569;
+}
+
+/* Glass effect utility (Dark) */
+.glass-panel {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.header {
+  max-width: 500px;
+  padding-inline: 2rem;
+}
+
+.header>img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+}
+
+footer {
+  width: 100%;
+  padding: 1.5rem 2rem;
+  text-align: center;
+  color: #64748b;
+  background-color: transparent;
+  font-size: 0.875rem;
+}

@@ -1,0 +1,88 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260102_224009",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Arun",
+      "Meera",
+      "Priya"
+    ],
+    "generated_at": "2026-01-02T22:40:11.297908"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 4,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exams are a major concern and need to be postponed or scheduled around cultural fest events.",
+        "The commerce department also has their annual function that week, which could impact planning.",
+        "There is a possibility of postponing exams by three or four days, but it's not yet confirmed.",
+        "Backup plan for workshops: hold them on Friday and Saturday when there are no exams scheduled."
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Send email draft to Priya for exam postponement confirmation",
+          "assigned_to": "Meera"
+        },
+        {
+          "task": "Book sound equipment through AV club",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups again to recruit volunteers",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Karthik will be the DJ, saving ₹8,000"
+        },
+        {
+          "decision": "Volunteers will be offered certificates for their participation"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Send email draft to Priya for exam postponement confirmation",
+      "assigned_to": "Meera",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Book sound equipment through AV club",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups again to recruit volunteers",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Karthik will be the DJ, saving ₹8,000",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Volunteers will be offered certificates for their participation",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

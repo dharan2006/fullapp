@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.vscode
+livekit-server.exe
+*.log
+.env.local.local
+transcripts

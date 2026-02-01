@@ -1,0 +1,62 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Conference Room B
+Date/Time: January 15, 2026
+Participants: Lisa Park, [09, David Kumar, Sarah Chen, Marcus Rodriguez, Room Name
+Generated: 2026-01-03 20:35:33
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 3
+Action Items: 4
+Decisions Made: 3
+
+================================================================================
+TIME BLOCK 1: 00:00:00 - 09:15:23
+================================================================================
+
+TOPIC: 
+
+================================================================================
+TIME BLOCK 2: 09:15:23 - 09:20:27
+================================================================================
+
+TOPIC: Product launch discussion
+
+KEY POINTS:
+  1. Budget concerns for next quarter ($45,000 shortfall)
+  2. Cloud infrastructure overspending by $12,000 due to beta testing
+  3. Alternative cloud vendors (Azure) offering 20% discount
+
+ACTION ITEMS:
+  1. Lead Azure migration project starting January 20th
+     Assigned to: David Kumar
+  2. Prepare risk assessment document by January 17th, end of day
+     Assigned to: Lisa Park
+  3. Coordinate marketing campaign and finalize ad creatives by January 25th
+     Assigned to: Lisa Park
+  4. Prepare cost analysis report for Azure migration by January 22nd
+     Assigned to: Marcus Rodriguez
+
+DECISIONS:
+  1. Migrate to Azure cloud infrastructure
+  2. David Kumar will lead the Azure migration project starting January 20th
+
+================================================================================
+TIME BLOCK 3: 09:20:27 - 09:20:45
+================================================================================
+
+TOPIC: Capacity planning
+
+KEY POINTS:
+  1. Enough capacity through March
+
+DECISIONS:
+  1. No concerns about capacity
+
+================================================================================
+END OF REPORT
+================================================================================

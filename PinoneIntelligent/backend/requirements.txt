@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+pydantic-settings
+neo4j
+ollama
+pypdf2
+python-docx
+chardet
+python-dotenv
+loguru
+pandas
+openpyxl

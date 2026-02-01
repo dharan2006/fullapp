@@ -1,0 +1,36 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Unknown
+Date/Time: Unknown
+Participants: Bob, Alice
+Generated: 2026-01-03 20:21:33
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 1
+Decisions Made: 1
+
+================================================================================
+TIME BLOCK 1: 10:00:00 - 10:00:30
+================================================================================
+
+TOPIC: API verification test meeting
+
+KEY POINTS:
+  1. Testing fire and forget mechanism
+  2. Checking if email is received
+
+ACTION ITEMS:
+  1. Check if email is received
+     Assigned to: Alice
+
+DECISIONS:
+  1. The test is successful
+
+================================================================================
+END OF REPORT
+================================================================================

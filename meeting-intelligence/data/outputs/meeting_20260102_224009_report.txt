@@ -1,0 +1,45 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: unknown
+Participants: Arun, Meera, Priya
+Generated: 2026-01-02 22:40:11
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 4
+Decisions Made: 2
+
+================================================================================
+TIME BLOCK 1: 14:32:18 - 14:37:13
+================================================================================
+
+TOPIC: Cultural Fest Planning
+
+KEY POINTS:
+  1. Exams are a major concern and need to be postponed or scheduled around cultural fest events.
+  2. The commerce department also has their annual function that week, which could impact planning.
+  3. There is a possibility of postponing exams by three or four days, but it's not yet confirmed.
+  4. Backup plan for workshops: hold them on Friday and Saturday when there are no exams scheduled.
+
+ACTION ITEMS:
+  1. Follow up with Dr. Ramesh to confirm exam postponement
+     Assigned to: Priya
+  2. Send email draft to Priya for exam postponement confirmation
+     Assigned to: Meera
+  3. Book sound equipment through AV club
+     Assigned to: Arun
+  4. Post in class WhatsApp groups again to recruit volunteers
+     Assigned to: Arun
+
+DECISIONS:
+  1. Karthik will be the DJ, saving ₹8,000
+  2. Volunteers will be offered certificates for their participation
+
+================================================================================
+END OF REPORT
+================================================================================

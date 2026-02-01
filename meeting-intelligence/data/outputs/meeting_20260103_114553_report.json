@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_114553",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Arun",
+      "Meera",
+      "Priya"
+    ],
+    "generated_at": "2026-01-03T11:45:53.591087"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exam postponement confirmation needed for guest speaker talk and workshops",
+        "Backup plan includes evening events and weekend workshops if exams stay",
+        "Budget cuts include reducing prize money, skipping external DJ, and using in-house sound system"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Confirm vendor details for food stalls with the college",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups to recruit volunteers",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Karthik will be the DJ, saving ₹8,000"
+        },
+        {
+          "decision": "The team will finalize plans by Sunday"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm vendor details for food stalls with the college",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups to recruit volunteers",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Karthik will be the DJ, saving ₹8,000",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "The team will finalize plans by Sunday",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

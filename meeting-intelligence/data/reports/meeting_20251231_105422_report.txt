@@ -1,0 +1,39 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: unknown
+Date/Time: 09:00:00
+Participants: Sarah, Mike, John
+Generated: 2025-12-31 10:54:22
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 1
+Action Items: 3
+Decisions Made: 0
+
+================================================================================
+TIME BLOCK 1: 00:00:05 - 00:04:35
+================================================================================
+
+TOPIC: Project status update and planning
+
+KEY POINTS:
+  1. Completed 80% of backend API development
+  2. Frontend team waiting for final API documentation
+  3. Database schema needs to be finalized
+  4. Staging environment timeline needs to be discussed
+
+ACTION ITEMS:
+  1. Get API documentation ready by Friday
+     Assigned to: Mike
+  2. Prepare infrastructure requirements document
+     Assigned to: Mike
+  3. Develop detailed test plan
+     Assigned to: Sarah
+
+================================================================================
+END OF REPORT
+================================================================================

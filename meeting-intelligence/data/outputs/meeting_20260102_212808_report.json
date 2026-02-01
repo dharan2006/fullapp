@@ -1,0 +1,81 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260102_212808",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Priya",
+      "Arun",
+      "Meera"
+    ],
+    "generated_at": "2026-01-02T21:28:13.509933"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 4,
+    "total_decisions": 1
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural fest organization and planning",
+      "key_points": [
+        "Exams may be postponed by three or four days",
+        "Backup plan for events if exams stay",
+        "Karthik to do DJ, Arun handles equipment",
+        "Need more volunteers"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Send email draft to Priya",
+          "assigned_to": "Meera"
+        },
+        {
+          "task": "Handle sound equipment booking",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups again",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Confirm with Karthik for DJ"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Send email draft to Priya",
+      "assigned_to": "Meera",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Handle sound equipment booking",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups again",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Confirm with Karthik for DJ",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

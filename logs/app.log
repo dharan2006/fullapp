@@ -1,0 +1,26 @@
+2026-01-06 12:48:19,836 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 Initializing LLM Service with model: llama3:latest
+2026-01-06 12:48:19,836 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 LLM Service Initialized (Lazy connection to http://localhost:11434)
+2026-01-06 12:48:19,837 - [34mservices.graph_service[0m - [32mINFO    [0m - 🔗 Connecting to Neo4j: bolt://localhost:7687
+2026-01-06 12:48:19,897 - [34mservices.graph_service[0m - [32mINFO    [0m - ✅ Neo4j connected successfully
+2026-01-06 12:48:19,957 - [34mservices.graph_service[0m - [32mINFO    [0m - ✅ Neo4j schema initialized
+2026-01-06 12:48:19,958 - [34mservices.report_service[0m - [32mINFO    [0m - 📁 Report output directory: data\outputs
+2026-01-22 09:09:01,439 - [34mdatabase.connection[0m - [32mINFO    [0m - 📦 Using SQLite for development: C:\Users\dhara\Documents\fullApp\meeting-intelligence\data\db/meetings.db
+2026-01-22 09:09:01,750 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 Initializing LLM Service with model: llama3:latest
+2026-01-22 09:09:01,750 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 LLM Service Initialized (Lazy connection to http://localhost:11434)
+2026-01-22 09:09:01,751 - [34mservices.graph_service[0m - [32mINFO    [0m - ℹ️ Neo4j disabled in settings (NEO4J_ENABLED=false)
+2026-01-22 09:09:01,751 - [34mservices.report_service[0m - [32mINFO    [0m - 📁 Report output directory: data\outputs
+2026-01-22 09:10:23,277 - [34mdatabase.connection[0m - [32mINFO    [0m - 📦 Using SQLite for development: C:\Users\dhara\Documents\fullApp\meeting-intelligence\data\db/meetings.db
+2026-01-22 09:10:23,297 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 Initializing LLM Service with model: llama3:latest
+2026-01-22 09:10:23,297 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 LLM Service Initialized (Lazy connection to http://localhost:11434)
+2026-01-22 09:10:23,297 - [34mservices.graph_service[0m - [32mINFO    [0m - ℹ️ Neo4j disabled in settings (NEO4J_ENABLED=false)
+2026-01-22 09:10:23,298 - [34mservices.report_service[0m - [32mINFO    [0m - 📁 Report output directory: data\outputs
+2026-01-22 09:11:13,972 - [34mdatabase.connection[0m - [32mINFO    [0m - 📦 Using SQLite for development: C:\Users\dhara\Documents\fullApp\meeting-intelligence\data\db/meetings.db
+2026-01-22 09:11:13,991 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 Initializing LLM Service with model: llama3:latest
+2026-01-22 09:11:13,992 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 LLM Service Initialized (Lazy connection to http://localhost:11434)
+2026-01-22 09:11:13,992 - [34mservices.graph_service[0m - [32mINFO    [0m - ℹ️ Neo4j disabled in settings (NEO4J_ENABLED=false)
+2026-01-22 09:11:13,992 - [34mservices.report_service[0m - [32mINFO    [0m - 📁 Report output directory: data\outputs
+2026-01-22 09:12:17,547 - [34mdatabase.connection[0m - [32mINFO    [0m - 📦 Using SQLite for development: C:\Users\dhara\Documents\fullApp\meeting-intelligence\data\db/meetings.db
+2026-01-22 09:12:17,565 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 Initializing LLM Service with model: llama3:latest
+2026-01-22 09:12:17,565 - [34mservices.llm_service[0m - [32mINFO    [0m - 🤖 LLM Service Initialized (Lazy connection to http://localhost:11434)
+2026-01-22 09:12:17,565 - [34mservices.graph_service[0m - [32mINFO    [0m - ℹ️ Neo4j disabled in settings (NEO4J_ENABLED=false)
+2026-01-22 09:12:17,565 - [34mservices.report_service[0m - [32mINFO    [0m - 📁 Report output directory: data\outputs

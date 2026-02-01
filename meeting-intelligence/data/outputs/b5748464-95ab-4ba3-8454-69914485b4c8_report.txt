@@ -1,0 +1,74 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Conference Room B
+Date/Time: January 15, 2026
+Participants: [09, David Kumar, Sarah Chen, Marcus Rodriguez, Lisa Park
+Generated: 2026-01-03 19:04:59
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 3
+Action Items: 7
+Decisions Made: 3
+
+================================================================================
+TIME BLOCK 1: 00:00:00 - 09:20:46
+================================================================================
+
+TOPIC: 
+
+ACTION ITEMS:
+  1. 
+     Assigned to: 
+
+DECISIONS:
+  1. Meeting ended
+
+================================================================================
+TIME BLOCK 2: 09:15:23 - 09:20:27
+================================================================================
+
+TOPIC: Product launch discussion
+
+KEY POINTS:
+  1. Budget concerns for next quarter ($45,000 shortfall)
+  2. Overspending on cloud infrastructure by $12,000
+  3. Alternative cloud vendors (Azure) offering 20% discount
+
+ACTION ITEMS:
+  1. Migrate to Azure
+     Assigned to: David Kumar
+  2. Prepare risk assessment document
+     Assigned to: Lisa Park
+  3. Coordinate marketing campaign
+     Assigned to: Lisa Park
+  4. Finalize ad creatives
+     Assigned to: Lisa Park
+  5. Prepare cost analysis report for Azure migration
+     Assigned to: Marcus Rodriguez
+
+DECISIONS:
+  1. Migrate to Azure
+
+================================================================================
+TIME BLOCK 3: 09:20:27 - 09:20:45
+================================================================================
+
+TOPIC: Capacity planning
+
+KEY POINTS:
+  1. Enough capacity through March
+
+ACTION ITEMS:
+  1. 
+     Assigned to: 
+
+DECISIONS:
+  1. No concerns about capacity through March
+
+================================================================================
+END OF REPORT
+================================================================================

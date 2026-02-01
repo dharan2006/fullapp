@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  # Database for Users and Metadata
+  postgres:
+    image: postgres:15-alpine
+    container_name: meeting_intel_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=meeting_intelligence
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - meeting_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Background Tasks & Caching
+  redis:
+    image: redis:7-alpine
+    container_name: meeting_intel_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - meeting_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Graph Database (Already used by you, adding here for completeness)
+  neo4j:
+    image: neo4j:latest
+    container_name: meeting_intel_neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      - NEO4J_AUTH=neo4j/password
+    volumes:
+      - neo4j_data:/data
+    networks:
+      - meeting_net
+
+  # AI Model Service (Optional if running locally on host)
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: meeting_intel_ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   networks:
+  #     - meeting_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  neo4j_data:
+  ollama_data:
+
+networks:
+  meeting_net:
+    driver: bridge

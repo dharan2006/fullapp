@@ -1,0 +1,112 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_101043",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Meera",
+      "Priya",
+      "Arun"
+    ],
+    "generated_at": "2026-01-03T10:10:48.528326"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 6,
+    "total_decisions": 3
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exams may be postponed by 3-4 days",
+        "Multiple departments are requesting postponement, not just the cultural fest committee",
+        "Commerce department has their annual function that week"
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Send email draft to Priya for exam postponement confirmation",
+          "assigned_to": "Meera"
+        },
+        {
+          "task": "Confirm with Karthik to be the DJ",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Handle sound equipment booking",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups again to recruit volunteers",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Submit vendor details for food stalls by tomorrow",
+          "assigned_to": "Priya"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Karthik will be the DJ, saving ₹8,000"
+        },
+        {
+          "decision": "Use our own sound equipment instead of hiring an external DJ"
+        },
+        {
+          "decision": "Offer certificates to volunteers"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Send email draft to Priya for exam postponement confirmation",
+      "assigned_to": "Meera",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm with Karthik to be the DJ",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Handle sound equipment booking",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups again to recruit volunteers",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Submit vendor details for food stalls by tomorrow",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Karthik will be the DJ, saving ₹8,000",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Use our own sound equipment instead of hiring an external DJ",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Offer certificates to volunteers",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

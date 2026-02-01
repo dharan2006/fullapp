@@ -1,0 +1,66 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Conference Room B
+Date/Time: January 15, 2026
+Participants: Lisa Park, [09, David Kumar, Sarah Chen, Marcus Rodriguez, Room Name
+Generated: 2026-01-03 19:17:29
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 3
+Action Items: 5
+Decisions Made: 3
+
+================================================================================
+TIME BLOCK 1: 00:00:00 - 09:15:23
+================================================================================
+
+TOPIC: 
+
+================================================================================
+TIME BLOCK 2: 09:15:23 - 09:20:27
+================================================================================
+
+TOPIC: Product Launch Discussion
+
+KEY POINTS:
+  1. Budget concerns for next quarter ($45,000 shortfall)
+  2. Overspending on cloud infrastructure by $12,000
+  3. Alternative cloud vendors (Azure) offering 20% discount
+
+ACTION ITEMS:
+  1. Lead Azure migration starting January 20th with two DevOps engineers
+     Assigned to: David Kumar
+  2. Submit risk assessment by January 17th and coordinate marketing campaign
+     Assigned to: Lisa Park
+  3. Finalize ad creatives by January 25th for marketing campaign
+     Assigned to: Lisa Park
+  4. Prepare cost analysis report for Azure migration
+     Assigned to: Marcus Rodriguez
+
+DECISIONS:
+  1. Migrate to Azure
+  2. David Kumar will lead the Azure migration project starting January 20th
+
+================================================================================
+TIME BLOCK 3: 09:20:27 - 09:20:45
+================================================================================
+
+TOPIC: Capacity planning
+
+KEY POINTS:
+  1. Enough capacity through March
+
+ACTION ITEMS:
+  1. 
+     Assigned to: 
+
+DECISIONS:
+  1. No concerns about capacity
+
+================================================================================
+END OF REPORT
+================================================================================

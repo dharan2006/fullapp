@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260103_113156",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Meera",
+      "Arun",
+      "Priya"
+    ],
+    "generated_at": "2026-01-03T11:31:57.723712"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 3,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        "Exam schedules are a challenge for the cultural fest.",
+        "The main problem is organizing events around exam dates.",
+        "There's a possibility of postponing exams by three or four days."
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Book sound equipment through the AV club",
+          "assigned_to": "Arun"
+        },
+        {
+          "task": "Post in class WhatsApp groups for volunteers",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Wait for confirmation on exam postponement"
+        },
+        {
+          "decision": "Plan backup scenarios for events"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Book sound equipment through the AV club",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Post in class WhatsApp groups for volunteers",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Wait for confirmation on exam postponement",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Plan backup scenarios for events",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

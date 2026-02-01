@@ -1,0 +1,61 @@
+================================================================================
+MEETING INTELLIGENCE REPORT
+================================================================================
+
+Meeting: Unknown
+Date/Time: January 02, 2026
+Participants: Meera, Priya, [14, Arun
+Generated: 2026-01-03 21:10:38
+
+================================================================================
+EXECUTIVE SUMMARY
+--------------------------------------------------------------------------------
+Topics Discussed: 2
+Action Items: 6
+Decisions Made: 3
+
+================================================================================
+TIME BLOCK 1: 00:00:00 - 14:37:14
+================================================================================
+
+TOPIC: 
+
+ACTION ITEMS:
+  1. 
+     Assigned to: 
+
+DECISIONS:
+  1. Meeting ended
+
+================================================================================
+TIME BLOCK 2: 14:32:18 - 14:37:13
+================================================================================
+
+TOPIC: Cultural Fest Planning
+
+KEY POINTS:
+  1. Exams are a major concern for the cultural fest
+  2. Postponing exams by three or four days is possible
+  3. Backup plan includes evening events and weekend workshops if exams stay
+  4. Karthik will be the DJ, saving ₹8,000
+  5. More volunteers are needed
+
+ACTION ITEMS:
+  1. Follow up with Dr. Ramesh today for exam postponement confirmation
+     Assigned to: Priya
+  2. Send email draft to Priya
+     Assigned to: Meera
+  3. Confirm with Karthik for DJ services
+     Assigned to: Priya
+  4. Handle sound equipment booking
+     Assigned to: Arun
+  5. Post in class WhatsApp groups for volunteers
+     Assigned to: Arun
+
+DECISIONS:
+  1. Karthik will be the DJ, saving ₹8,000
+  2. Meera's idea to offer participation certificates for volunteers is accepted
+
+================================================================================
+END OF REPORT
+================================================================================

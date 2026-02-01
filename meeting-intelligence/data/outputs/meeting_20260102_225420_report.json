@@ -1,0 +1,78 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20260102_225420",
+    "room": "unknown",
+    "time": "unknown",
+    "participants": [
+      "Arun",
+      "Meera",
+      "Priya"
+    ],
+    "generated_at": "2026-01-02T22:54:22.596836"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 2,
+    "total_decisions": 2
+  },
+  "time_blocks": [
+    {
+      "time_range": "14:32:18 - 14:37:13",
+      "main_topic": "Cultural Fest Planning",
+      "key_points": [
+        {
+          "fact": "Exams may be postponed by three or four days.",
+          "context": "Multiple departments are requesting the postponement, including commerce department's annual function."
+        },
+        {
+          "fact": "Budget approved for ₹10,000, but needs to cut costs somewhere else.",
+          "context": "Originally requested ₹15,000, but was partially approved"
+        },
+        {
+          "fact": "Karthik from second year will do the DJ instead of hiring an external one, saving ₹8,000.",
+          "context": "Arun will handle sound equipment booking with the AV club."
+        }
+      ],
+      "action_items": [
+        {
+          "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+          "assigned_to": "Priya"
+        },
+        {
+          "task": "Confirm with Karthik for DJ services and handle sound equipment booking",
+          "assigned_to": "Arun"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Will have food stalls at the cultural fest, but needs to submit vendor details by tomorrow."
+        },
+        {
+          "decision": "Meet again on Saturday evening at 6 PM to finalize everything"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Follow up with Dr. Ramesh today to confirm exam postponement",
+      "assigned_to": "Priya",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "task": "Confirm with Karthik for DJ services and handle sound equipment booking",
+      "assigned_to": "Arun",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Will have food stalls at the cultural fest, but needs to submit vendor details by tomorrow.",
+      "time_block": "14:32:18 - 14:37:13"
+    },
+    {
+      "decision": "Meet again on Saturday evening at 6 PM to finalize everything",
+      "time_block": "14:32:18 - 14:37:13"
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "meeting_info": {
+    "meeting_id": "meeting_20251231_102933",
+    "room": "unknown",
+    "time": "09:00:00",
+    "participants": [
+      "Mike",
+      "John",
+      "Sarah"
+    ],
+    "generated_at": "2025-12-31T10:29:36.542188"
+  },
+  "summary": {
+    "total_time_blocks": 1,
+    "total_action_items": 4,
+    "total_decisions": 3
+  },
+  "time_blocks": [
+    {
+      "time_range": "00:00:05 - 00:04:35",
+      "main_topic": "Project status update and planning",
+      "key_points": [
+        "Completed 80% of backend API development",
+        "Frontend team waiting for final API documentation",
+        "Need to finalize database schema for user preferences",
+        "Testing strategy discussion"
+      ],
+      "action_items": [
+        {
+          "task": "Ensure API documentation is ready by Friday",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Prepare infrastructure requirements document",
+          "assigned_to": "Mike"
+        },
+        {
+          "task": "Work on database schema meeting invite and preparation",
+          "assigned_to": "Sarah"
+        },
+        {
+          "task": "Develop detailed test plan",
+          "assigned_to": "Sarah"
+        }
+      ],
+      "decisions": [
+        {
+          "decision": "Schedule separate meeting for database schema discussion"
+        },
+        {
+          "decision": "Include DevOps team in database schema meeting"
+        },
+        {
+          "decision": "Prepare testing environment specifications in infrastructure requirements document"
+        }
+      ]
+    }
+  ],
+  "all_action_items": [
+    {
+      "task": "Ensure API documentation is ready by Friday",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Prepare infrastructure requirements document",
+      "assigned_to": "Mike",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Work on database schema meeting invite and preparation",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "task": "Develop detailed test plan",
+      "assigned_to": "Sarah",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ],
+  "all_decisions": [
+    {
+      "decision": "Schedule separate meeting for database schema discussion",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "decision": "Include DevOps team in database schema meeting",
+      "time_block": "00:00:05 - 00:04:35"
+    },
+    {
+      "decision": "Prepare testing environment specifications in infrastructure requirements document",
+      "time_block": "00:00:05 - 00:04:35"
+    }
+  ]
+}
